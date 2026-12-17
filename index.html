@@ -13,14 +13,14 @@ header{height:68px;border-bottom:1px solid #243346;display:flex;align-items:cent
 main{max-width:1450px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}
 .viewer{min-width:0}.viewtop{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 12px}.eyebrow{font-size:10px;color:var(--cyan);letter-spacing:.2em;font-weight:800}.viewtop h1{font-size:23px;margin:5px 0 0;letter-spacing:-.04em}.viewtop p{margin:4px 0 0;color:var(--muted);font-size:12px}
 .view-actions{display:flex;gap:7px}.btn{border:1px solid var(--line);background:#182434;color:var(--text);border-radius:9px;padding:9px 12px;font-weight:700;font-size:11px;cursor:pointer;transition:.2s}.btn:hover{border-color:var(--cyan);transform:translateY(-1px)}.btn.primary{background:linear-gradient(135deg,#5bd9e8,#2996b8);color:#06131a;border:0}.btn.running{background:#173b32;color:var(--green);border-color:#28674f}
-.stage{height:min(62vw,590px);min-height:390px;position:relative;border:1px solid #29394d;border-radius:17px;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#243a50 0,#152333 35%,#0c1420 75%);box-shadow:0 20px 60px #0006}
-#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
-.stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0b142b55,transparent 20%,transparent 75%,#07101c99)}
+.stage{height:min(62vw,590px);min-height:390px;position:relative;border:1px solid #3b6179;border-radius:17px;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#34536c 0,#182b40 38%,#08121f 78%);box-shadow:0 20px 60px #0008,inset 0 0 55px #3ac8ef16}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}#scene:active{cursor:grabbing}
+.stage:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,#b9eaff08 0px,#b9eaff08 1px,transparent 1px,transparent 5px);mix-blend-mode:screen;opacity:.35}.stage:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 50%,transparent 35%,#02091488 100%),linear-gradient(180deg,#0b142b55,transparent 20%,transparent 75%,#07101c99)}
 .hud{position:absolute;z-index:1;pointer-events:none}.hud.left{top:17px;left:17px}.hud.right{top:17px;right:17px;text-align:right}.hud.bottom{bottom:17px;left:17px;display:flex;gap:8px;flex-wrap:wrap}
-.hud-label{font-size:9px;letter-spacing:.17em;color:#a7bad0;font-weight:800}.hud-value{font-size:26px;font-weight:900;letter-spacing:-.05em;margin-top:3px}.hud-small{font-size:10px;color:#a6b7c9;margin-top:2px}.pill{padding:7px 10px;background:#0a1423cc;border:1px solid #53677b66;border-radius:8px;font-size:10px;color:#d4e1ee;backdrop-filter:blur(8px)}
+.hud-label{font-size:9px;letter-spacing:.17em;color:#a7bad0;font-weight:800}.hud-value{font-size:26px;font-weight:900;letter-spacing:-.05em;margin-top:3px;text-shadow:0 0 20px #57d9ff66}.hud-small{font-size:10px;color:#a6b7c9;margin-top:2px}.pill{padding:7px 10px;background:#0a1423cc;border:1px solid #53677b88;border-radius:8px;font-size:10px;color:#d4e1ee;backdrop-filter:blur(8px);box-shadow:0 0 18px #39c9e51c}
 .stage-hint{position:absolute;bottom:18px;right:18px;color:#90a6bc;font-size:10px;z-index:1}
-.below{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}.metric{background:linear-gradient(145deg,#141f2d,#101824);border:1px solid var(--line);border-radius:12px;padding:13px}.metric .name{color:var(--muted);font-size:9px;letter-spacing:.14em;font-weight:800}.metric .num{font-size:22px;font-weight:850;margin-top:5px}.metric .unit{font-size:10px;color:var(--muted);margin-left:4px}
-.side{display:flex;flex-direction:column;gap:12px}.panel{background:linear-gradient(155deg,#141e2b,#101722);border:1px solid var(--line);border-radius:14px;padding:15px}.panel h2{font-size:11px;letter-spacing:.15em;margin:0 0 13px;color:#dce8f4}.field-label{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin:12px 0 7px}.field-label strong{color:var(--text);font-size:11px}
+.below{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}.metric{background:linear-gradient(145deg,#192a3d,#101824);border:1px solid #30465d;border-radius:12px;padding:13px;box-shadow:inset 0 1px #ffffff0a}.metric .name{color:var(--muted);font-size:9px;letter-spacing:.14em;font-weight:800}.metric .num{font-size:22px;font-weight:850;margin-top:5px}.metric .unit{font-size:10px;color:var(--muted);margin-left:4px}
+.side{display:flex;flex-direction:column;gap:12px}.panel{background:linear-gradient(155deg,#18283a,#0e1724);border:1px solid #30465d;border-radius:14px;padding:15px;box-shadow:0 10px 28px #0003}.panel h2{font-size:11px;letter-spacing:.15em;margin:0 0 13px;color:#dce8f4}.field-label{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin:12px 0 7px}.field-label strong{color:var(--text);font-size:11px}
 select{width:100%;padding:11px;background:#0b1420;color:var(--text);border:1px solid #304258;border-radius:9px;font-size:12px;outline:none}
 input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
 .engine-info{font-size:11px;line-height:1.55;color:var(--muted);margin-top:10px;min-height:50px}
@@ -76,12 +76,12 @@ footer{max-width:1450px;margin:0 auto;padding:0 20px 22px;color:#71859b;font-siz
 import * as THREE from 'three';
 const canvas=document.querySelector('#scene');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x101b2a,10,24);
 const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(6,4.5,8);
 scene.add(new THREE.HemisphereLight(0xb9ddff,0x263040,2));
-const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(5,8,6);key.castShadow=true;scene.add(key);
-const rim=new THREE.PointLight(0x43cce8,2,15);rim.position.set(-5,2,2);scene.add(rim);
+const key=new THREE.DirectionalLight(0xe4f2ff,4.2);key.position.set(5,8,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
+const rim=new THREE.PointLight(0x43cce8,3.5,18);rim.position.set(-5,2,2);scene.add(rim);const warm=new THREE.PointLight(0xff873d,2.2,12);warm.position.set(4,1,-4);scene.add(warm);
 const floor=new THREE.Mesh(new THREE.CircleGeometry(9,64),new THREE.MeshStandardMaterial({color:0x101b29,metalness:.35,roughness:.7}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.8;floor.receiveShadow=true;scene.add(floor);
 const grid=new THREE.GridHelper(18,36,0x36506a,0x24394e);grid.position.y=-1.78;scene.add(grid);
 const root=new THREE.Group();scene.add(root);
@@ -90,7 +90,11 @@ const darkMetal=new THREE.MeshStandardMaterial({color:0x27384a,metalness:.72,rou
 const blockMat=new THREE.MeshStandardMaterial({color:0x42586d,metalness:.7,roughness:.38,transparent:true,opacity:.58});
 const orange=new THREE.MeshStandardMaterial({color:0xe89a55,metalness:.68,roughness:.28});
 const cyan=new THREE.MeshStandardMaterial({color:0x55d6e8,metalness:.45,roughness:.25,emissive:0x0b5260,emissiveIntensity:.35});
-const black=new THREE.MeshStandardMaterial({color:0x111a25,metalness:.45,roughness:.4});
+const black=new THREE.MeshStandardMaterial({color:0x111a25,metalness:.55,roughness:.32});
+const alloy=new THREE.MeshStandardMaterial({color:0xb5c4d1,metalness:.9,roughness:.2});
+const rubber=new THREE.MeshStandardMaterial({color:0x10151c,metalness:.08,roughness:.72});
+const glowMat=new THREE.MeshBasicMaterial({color:0x37d9ff,transparent:true,opacity:.55});
+const hotMat=new THREE.MeshBasicMaterial({color:0xff7b35,transparent:true,opacity:.72});
 let engine='i4',running=false,rpm=0,angle=0,throttle=35,target=3000,simSpeed=1,temp=20,fuel=100,load=0;
 let pistons=[],rods=[],crank=null,flywheel=null,camParts=[],engineGroup=new THREE.Group(),drag=false,lastX=0,lastY=0,rotY=-.45,rotX=.12,zoom=1;
 const configs={
@@ -103,50 +107,110 @@ const configs={
 };
 function matBox(w,h,d,mat,x=0,y=0,z=0,parent=root){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function cyl(r1,r2,len,mat,x,y,z,rotX=0,rotY=0,parent=root){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,24),mat);m.position.set(x,y,z);m.rotation.set(rotX,rotY,0);m.castShadow=true;parent.add(m);return m}
-function rodBetween(obj,a,b,r=.065){const v=new THREE.Vector3().subVectors(b,a);obj.position.copy(a).add(b).multiplyScalar(.5);obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());obj.scale.y=v.length();obj.geometry=new THREE.CylinderGeometry(r,r*.72,1,12)}
-function clearGroup(g){while(g.children.length){const o=g.children.pop();o.geometry?.dispose();}}
+function rodBetween(obj,a,b,r=.065){const v=new THREE.Vector3().subVectors(b,a);obj.position.copy(a).add(b).multiplyScalar(.5);obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());obj.scale.y=v.length();}
+function clearGroup(g){while(g.children.length){const o=g.children.pop();if(o.children?.length)clearGroup(o);if(o.geometry)o.geometry.dispose();o.parent=null;}}
 function buildEngine(){
  clearGroup(root);pistons=[];rods=[];camParts=[];crank=null;flywheel=null;
  root.add(engineGroup);clearGroup(engineGroup);
  const cfg=configs[engine];
- if(engine==='jet'){buildJet();return}
- if(engine==='steam'){buildSteam();return}
- const n=cfg.cyl, isV=cfg.layout==='v'||cfg.layout==='v6', spacing=n>1?(isV?1.05:.88):0;
- // Lower crankcase and top deck
- matBox(isV?3.7:Math.max(2.4,n*.88),.72,2.25,blockMat,0,-.15,0,engineGroup);
- matBox(isV?3.5:Math.max(2.2,n*.86),.15,2.15,darkMetal,0,.27,0,engineGroup);
- // crank shaft axis along X; main shaft and crank throws
- const shaft=cyl(.12,.12,isV?4.2:Math.max(2.7,n*.92),metal,0,-.72,0,0,Math.PI/2,engineGroup);crank=shaft;
+ if(engine==='jet'){buildJet();buildVFX();return}
+ if(engine==='steam'){buildSteam();buildVFX();return}
+ const n=cfg.cyl, isV=cfg.layout==='v'||cfg.layout==='v6';
+ const bankCount=isV?n/2:n, spacing=isV?1.02:.91;
+ const width=isV?Math.max(3.3,bankCount*1.02+1):Math.max(2.8,n*.91+1);
+ // Deep cast-aluminium crankcase with lower oil sump.
+ matBox(width,.86,2.12,blockMat,0,-.37,0,engineGroup);
+ matBox(width*.78,.43,1.55,darkMetal,0,-.96,0,engineGroup);
+ matBox(width*.72,.12,1.42,metal,0,-1.19,0,engineGroup);
+ // Front timing case and machined cover.
+ const timing=cyl(.62,.62,.18,alloy,width/2-.12,-.35,0,0,0,engineGroup);
+ timing.rotation.z=Math.PI/2;
+ const timingInner=cyl(.43,.43,.2,darkMetal,width/2-.02,-.35,0,0,0,engineGroup);timingInner.rotation.z=Math.PI/2;
+ // Crankshaft runs along the engine length.
+ const shaft=cyl(.14,.14,width+.55,alloy,0,-.78,0,0,0,engineGroup);shaft.rotation.z=Math.PI/2;crank=shaft;
+ // Main bearing caps and crank webs.
+ for(let j=0;j<Math.max(3,n);j++){
+  const x=(j-(Math.max(3,n)-1)/2)*((width+.1)/Math.max(3,n));
+  matBox(.26,.25,1.55,darkMetal,x,-.77,0,engineGroup);
+  for(let z of [-.64,.64])cyl(.045,.045,.08,alloy,x,-.87,z,Math.PI/2,0,engineGroup);
+ }
+ const crankPoints=[];
  for(let i=0;i<n;i++){
-  let x=isV?(i%4-1.5)*.75:(i-(n-1)/2)*spacing;
-  let bank=isV?(i<n/2?-1:1):0;
-  let z=isV?bank*.52:0;
-  let tilt=isV?(bank<0?-.34:.34):0;
-  // cylinder sleeve / head
-  const sleeve=cyl(.34,.34,.98,darkMetal,x,.86,z,tilt,0,engineGroup);
-  const head=cyl(.4,.4,.18,metal,x,1.42,z,tilt,0,engineGroup);
-  // transparent outer block rings
-  const ring=cyl(.39,.39,1.08,blockMat,x,.88,z,tilt,0,engineGroup);
-  // piston and rod objects
-  const p=new THREE.Group();engineGroup.add(p);
-  const piston=cyl(.29,.31,.2,orange,0,0,0,0,0,p);
-  const pin=cyl(.075,.075,.58,metal,0,0,0,Math.PI/2,0,p);
-  const r=new THREE.Mesh(new THREE.CylinderGeometry(.075,.055,1,12),orange);r.castShadow=true;engineGroup.add(r);
-  const crankPin=cyl(.10,.10,.48,orange,x,-.72,z,0,Math.PI/2,engineGroup);
-  pistons.push({group:p,rod:r,x,z,tilt,phase:i*Math.PI*2/n+(n===4?Math.PI:0),crankPin});
-  // valve caps and spark plug details
+  const bank=isV?(i<bankCount?-1:1):0;
+  const local=isV?i%bankCount:i;
+  const x=(local-(bankCount-1)/2)*spacing;
+  const z=isV?bank*.48:0;
+  const tilt=isV?(bank<0?-.34:.34):0;
+  const topY=isV?1.04:1.12;
+  // Cylinder liners and head casting.
+  const liner=cyl(.365,.365,1.12,darkMetal,x,.55,z,tilt,0,engineGroup);
+  const linerLip=cyl(.405,.405,.09,alloy,x,1.10,z,tilt,0,engineGroup);
+  const head=cyl(.435,.435,.28,metal,x,1.29,z,tilt,0,engineGroup);
+  // A dark valve cover and a machined top plate make the head read as an assembly.
+  matBox(.73,.16,.91,black,x,1.51,z,engineGroup);
+  matBox(.69,.035,.87,alloy,x,1.605,z,engineGroup);
+  // Head fasteners.
+  for(let sx of [-.27,.27])for(let sz of [-.34,.34])cyl(.035,.035,.045,alloy,x+sx,1.64,z+sz,0,0,engineGroup);
+  // Spark plug and paired valve details.
+  const plug=cyl(.075,.075,.24,alloy,x,1.69,z,0,0,engineGroup);
+  cyl(.042,.042,.07,cyan,x,1.83,z,0,0,engineGroup);
   for(let side of [-1,1]){
-   const valve=cyl(.055,.055,.18,cyan,x+side*.19,1.54,z,0,0,engineGroup);
+   const valve=cyl(.055,.055,.2,cyan,x+side*.19,1.60,z,0,0,engineGroup);
    camParts.push(valve);
+   const spring=cyl(.07,.07,.14,alloy,x+side*.19,1.73,z,0,0,engineGroup);
+  }
+  // Piston with ring grooves and wrist pin.
+  const pg=new THREE.Group();engineGroup.add(pg);
+  cyl(.285,.305,.24,orange,0,0,0,0,0,pg);
+  for(let ringY of [-.075,-.025,.025]){
+   const ring=cyl(.309,.309,.018,alloy,0,ringY,0,0,0,pg);
+  }
+  const wrist=cyl(.075,.075,.56,alloy,0,0,0,Math.PI/2,0,pg);
+  // Connecting rod with big and small-end bearings.
+  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.075,.052,1,16),orange);rod.castShadow=true;rod.receiveShadow=true;engineGroup.add(rod);
+  const smallEnd=cyl(.105,.105,.14,alloy,x,.3,z,0,0,engineGroup);
+  const crankPin=cyl(.115,.115,.48,orange,x,-.78,z,0,0,engineGroup);
+  pistons.push({group:pg,rod,x,z,tilt,phase:i*Math.PI*2/n+(n===4?Math.PI:0),crankPin});
+  crankPoints.push({x,z});
+  // Separate intake and exhaust runners, bent toward the sides of the engine.
+  const tube=(pts,r,material)=>{
+   const curve=new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(...q)));
+   const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,28,r,10,false),material);mesh.castShadow=true;engineGroup.add(mesh);return mesh;
+  };
+  tube([[x,1.35,z-.30],[x-.08,.95,z-.78],[x+.12,.45,z-1.04],[x+.22,.28,z-1.14]],.075,cyan);
+  tube([[x,1.35,z+.30],[x+.08,.92,z+.78],[x-.12,.42,z+1.04],[x-.22,.25,z+1.14]],.082,orange);
+ }
+ // Intake plenum and throttle body.
+ matBox(width*.72,.24,.42,alloy,0,1.88,-.88,engineGroup);
+ const throttle=cyl(.25,.25,.46,cyan,0,1.9,-1.18,Math.PI/2,0,engineGroup);
+ // Camshaft rails along the head banks.
+ for(let z of (isV?[-.82,.82]:[-.39,.39])){
+  const cam=cyl(.095,.095,width*.78,alloy,0,1.77,z,0,0,engineGroup);cam.rotation.z=Math.PI/2;camParts.push(cam);
+  for(let i=0;i<Math.max(4,n*2);i++){
+   const x=(i-(Math.max(4,n*2)-1)/2)*width*.78/Math.max(4,n*2);
+   const lobe=cyl(.13,.13,.12,orange,x,1.77,z,0,0,engineGroup);lobe.rotation.z=Math.PI/2;camParts.push(lobe);
   }
  }
- // crankcase front detail and flywheel
- flywheel=cyl(.78,.78,.22,darkMetal,isV?2.15:Math.max(1.55,n*.48),-.72,0,0,Math.PI/2,engineGroup);
- for(let j=0;j<12;j++){let a=j*Math.PI/6;let bolt=cyl(.035,.035,.04,orange,(isV?2.15:Math.max(1.55,n*.48))+Math.cos(a)*.57,-.72+Math.sin(a)*.57,0,0,Math.PI/2,engineGroup)}
- // cylinder bank rails and exhaust manifold impression
- for(let side of [-1,1]){
-  let zz=side*.95;
-  cyl(.07,.07,isV?3.4:Math.max(2.4,n*.9),cyan,0,.12,zz,0,Math.PI/2,engineGroup);
+ // Flywheel, ring gear, and starter motor.
+ flywheel=cyl(.76,.76,.24,darkMetal,width/2+.38,-.78,0,0,0,engineGroup);flywheel.rotation.z=Math.PI/2;
+ const ringGear=cyl(.82,.82,.12,alloy,width/2+.52,-.78,0,0,0,engineGroup);ringGear.rotation.z=Math.PI/2;
+ const starter=cyl(.19,.19,.62,black,width/2+.65,-.18,.45,0,0,engineGroup);starter.rotation.z=Math.PI/2;
+ // Accessory belt and pulleys on the front face.
+ for(let [x,y,r] of [[-width/2-.05,-.22,.22],[-width/2+.45,-.78,.15],[width/2-.15,-.18,.19]]){
+  const pulley=cyl(r,r,.13,darkMetal,x,y,1.17,0,0,engineGroup);pulley.rotation.z=Math.PI/2;
+  const hub=cyl(r*.35,r*.35,.15,alloy,x,y,1.18,0,0,engineGroup);hub.rotation.z=Math.PI/2;
+ }
+ const beltCurve=new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-width/2-.05,.02,1.2),new THREE.Vector3(-width/2-.35,-.5,1.2),
+  new THREE.Vector3(-width/2+.35,-1.02,1.2),new THREE.Vector3(width/2-.15,-.38,1.2),
+  new THREE.Vector3(width/2-.15,.02,1.2)
+ ]);
+ const belt=new THREE.Mesh(new THREE.TubeGeometry(beltCurve,90,.045,8,true),rubber);engineGroup.add(belt);
+ // Branded-looking, but generic, raised engine cover details.
+ matBox(width*.48,.08,.36,darkMetal,0,2.0,0,engineGroup);
+ for(let i=0;i<Math.max(3,n);i++){
+  const x=(i-(Math.max(3,n)-1)/2)*.34;
+  matBox(.19,.025,.12,cyan,x,2.055,0,engineGroup);
  }
 }
 function buildJet(){
@@ -169,6 +233,47 @@ function buildSteam(){
  const wheel=cyl(.92,.92,.2,darkMetal,.85,-.45,0,0,Math.PI/2,engineGroup);flywheel=wheel;
  for(let i=0;i<8;i++){let a=i*Math.PI/4;matBox(.08,1.55,.08,orange,.85+Math.cos(a)*.05,-.45+Math.sin(a)*.75,0,engineGroup).rotation.z=-a}
  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,1,12),orange);engineGroup.add(rod);rods.push(rod);
+}
+let vfxGroup=new THREE.Group(),particleSystem=null,particlePositions=null,particleVelocities=[];
+function buildVFX(){
+ root.add(vfxGroup);clearGroup(vfxGroup);particleVelocities=[];
+ // Rotating holographic floor ring.
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(2.25,.018,8,120),glowMat);
+ ring.rotation.x=Math.PI/2;ring.position.y=-1.62;vfxGroup.add(ring);
+ const ring2=new THREE.Mesh(new THREE.TorusGeometry(2.48,.008,6,120),hotMat);
+ ring2.rotation.x=Math.PI/2;ring2.position.y=-1.61;vfxGroup.add(ring2);
+ // Fine floating sparks / dust points.
+ const count=150;particlePositions=new Float32Array(count*3);
+ for(let i=0;i<count;i++){
+  particlePositions[i*3]=(Math.random()-.5)*5.4;
+  particlePositions[i*3+1]=Math.random()*3.8-1.5;
+  particlePositions[i*3+2]=(Math.random()-.5)*3.6;
+  particleVelocities.push({x:(Math.random()-.5)*.18,y:.12+Math.random()*.42,z:(Math.random()-.5)*.18});
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(particlePositions,3));
+ const points=new THREE.Points(geo,new THREE.PointsMaterial({color:0x69e8ff,size:.035,transparent:true,opacity:.78,depthWrite:false}));
+ vfxGroup.add(points);particleSystem=points;
+ // Stylized exhaust plume, visible at the outlet side.
+ const plume=new THREE.Mesh(new THREE.ConeGeometry(.34,1.25,24,1,true),new THREE.MeshBasicMaterial({color:0xff783b,transparent:true,opacity:.13,side:THREE.DoubleSide}));
+ plume.rotation.z=-Math.PI/2;plume.position.set(2.6,-.1,0);plume.name='exhaustPlume';vfxGroup.add(plume);
+ const core=new THREE.Mesh(new THREE.ConeGeometry(.16,.85,18,1,true),new THREE.MeshBasicMaterial({color:0x6ceaff,transparent:true,opacity:.18,side:THREE.DoubleSide}));
+ core.rotation.z=-Math.PI/2;core.position.set(2.72,-.1,0);core.name='exhaustCore';vfxGroup.add(core);
+}
+function updateVFX(dt,t){
+ if(!particleSystem)return;
+ const pos=particleSystem.geometry.attributes.position.array;
+ const active=running;
+ particleSystem.material.opacity=active?.9:.25;
+ for(let i=0;i<particleVelocities.length;i++){
+  const k=i*3,v=particleVelocities[i];
+  pos[k]+=v.x*dt*(active?2:0.35);pos[k+1]+=v.y*dt*(active?2.4:.45);pos[k+2]+=v.z*dt*(active?2:0.35);
+  if(pos[k+1]>2.5){pos[k]=(Math.random()-.5)*5.4;pos[k+1]=-1.5;pos[k+2]=(Math.random()-.5)*3.6;}
+ }
+ particleSystem.geometry.attributes.position.needsUpdate=true;
+ const plume=vfxGroup.getObjectByName('exhaustPlume'),core=vfxGroup.getObjectByName('exhaustCore');
+ if(plume){plume.material.opacity=active?(0.10+throttle/100*.24)*(0.7+Math.sin(t*19)*.18):.025;plume.scale.setScalar(active?(.8+throttle/100*.5):.45);}
+ if(core){core.material.opacity=active?(.08+throttle/100*.18):.015;core.scale.setScalar(active?(.7+throttle/100*.35):.4);}
+ vfxGroup.children[0].rotation.z=t*.18;vfxGroup.children[1].rotation.z=-t*.12;
 }
 function updateMechanism(t){
  if(engine==='jet'){camParts.forEach((g,i)=>g.rotation.x=t*(i%2?1:-1)*.55);return}
@@ -222,9 +327,9 @@ function animate(now){
  const effectiveRpm=engine==='jet'?rpm*2:rpm;
  if(running){angle+=dt*effectiveRpm/60*Math.PI*2*simSpeed;temp=Math.min(105,temp+dt*(.7+throttle*.018));fuel=Math.max(0,fuel-dt*(.00045+throttle*.000018)*(effectiveRpm/3000));}
  else{temp=Math.max(20,temp-dt*.45);if(rpm<30)rpm=0}
- time+=dt;updateMechanism(angle);
+ time+=dt;updateMechanism(angle);updateVFX(dt,time);
  root.rotation.y=rotY;root.rotation.x=rotX;root.scale.setScalar(zoom);
- camera.position.set(6,4.5,8);camera.lookAt(0,0,0);
+ camera.position.set(6.4,4.2,8.5);camera.lookAt(0,.12,0);
  renderer.render(scene,camera);
  const torque=running?(cfg.torque*(.38+throttle/160)*Math.max(.15,1-Math.pow(rpm/max,1.35)*.55)):0;
  const power=torque*rpm/9549;load=running?Math.round(throttle*.82+rpm/max*18):0;
