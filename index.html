@@ -28,7 +28,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
 .gauge-wrap{display:flex;align-items:center;gap:12px}.gauge{width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--cyan) 0deg,var(--cyan) var(--angle),#263649 var(--angle),#263649 360deg);display:grid;place-items:center;position:relative}.gauge:before{content:"";position:absolute;inset:7px;background:#111a26;border-radius:50%}.gauge-inner{z-index:1;text-align:center}.gauge-inner b{font-size:19px}.gauge-inner span{display:block;color:var(--muted);font-size:8px;letter-spacing:.12em}
 .phase{font-size:12px;font-weight:800;color:var(--orange);margin-bottom:5px}.phase-desc{font-size:10px;color:var(--muted);line-height:1.5}
 .bar{height:6px;border-radius:8px;background:#263649;overflow:hidden;margin-top:7px}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--orange));border-radius:8px}
-.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:9px}.legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:9px}.legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px}.limiter-on{color:var(--orange)!important;text-shadow:0 0 12px #ff783b88}
 #audioBtn.active{border-color:var(--green);color:var(--green);background:#173b32}
 footer{max-width:1450px;margin:0 auto;padding:0 20px 22px;color:#71859b;font-size:10px;line-height:1.5}
 @media(max-width:900px){main{grid-template-columns:1fr;padding:13px}.side{display:grid;grid-template-columns:1fr 1fr}.stage{height:55vw;min-height:340px}.viewtop h1{font-size:20px}}
@@ -36,15 +36,15 @@ footer{max-width:1450px;margin:0 auto;padding:0 20px 22px;color:#71859b;font-siz
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="brandmark">EL</div> ENGINE LAB <span style="color:#5c7189;font-weight:500">/ SIMULATOR</span></div><div class="header-right"><span class="live-dot"></span> INTERACTIVE PROTOTYPE <span style="color:#43566c">v0.3 AUDIO EDITION</span></div></header>
+<header><div class="brand"><div class="brandmark">EL</div> ENGINE LAB <span style="color:#5c7189;font-weight:500">/ SIMULATOR</span></div><div class="header-right"><span class="live-dot"></span> INTERACTIVE PROTOTYPE <span style="color:#43566c">v0.4 DRIVETRAIN EDITION</span></div></header>
 <main>
 <section class="viewer">
  <div class="viewtop"><div><div class="eyebrow">VIRTUAL POWERTRAIN WORKSHOP</div><h1 id="engineTitle">Inline-4 Petrol Engine</h1><p id="engineSubtitle">Four-stroke spark ignition · 2.0 L concept model</p></div><div class="view-actions"><button class="btn" id="resetView">RESET VIEW</button></div></div>
  <div class="stage">
   <canvas id="scene"></canvas>
-  <div class="hud left"><div class="hud-label">ENGINE SPEED</div><div class="hud-value"><span id="hudRpm">0</span><small style="font-size:11px;color:#9fb2c6"> RPM</small></div><div class="hud-small" id="statusText">SYSTEM STANDBY</div></div>
+  <div class="hud left"><div class="hud-label">ENGINE SPEED</div><div class="hud-value"><span id="hudRpm">0</span><small style="font-size:11px;color:#9fb2c6"> RPM</small></div><div class="hud-small" id="statusText">SYSTEM STANDBY</div><div class="hud-small" id="limiterHud">LIMITER READY</div></div>
   <div class="hud right"><div class="hud-label">SIMULATION MODE</div><div class="hud-value" style="font-size:17px" id="hudMode">INLINE-4</div><div class="hud-small">3D MECHANISM VIEW</div></div>
-  <div class="hud bottom"><span class="pill" id="phasePill">● ENGINE STOPPED</span><span class="pill">DRAG TO ORBIT</span><span class="pill">SCROLL TO ZOOM</span></div>
+  <div class="hud bottom"><span class="pill" id="phasePill">● ENGINE STOPPED</span><span class="pill" id="gearPill">GEAR N</span><span class="pill">DRAG TO ORBIT</span><span class="pill">SCROLL TO ZOOM</span></div>
   <div class="stage-hint">CONCEPTUAL MECHANICAL MODEL · NOT A REAL ENGINE ECU</div>
  </div>
  <div class="below">
@@ -62,6 +62,16 @@ footer{max-width:1450px;margin:0 auto;padding:0 20px 22px;color:#71859b;font-siz
   <div class="field-label"><span>RPM TARGET</span><strong id="targetVal">3,000 RPM</strong></div><input id="target" type="range" min="800" max="7000" step="100" value="3000">
   <div class="field-label"><span>SIMULATION SPEED</span><strong id="speedVal">1.0×</strong></div><input id="speed" type="range" min="25" max="200" value="100">
   <div class="controls"><button class="btn primary" id="startBtn">▶ START ENGINE</button><button class="btn" id="stopBtn">■ STOP</button></div>
+   <div class="field-label"><span>TRANSMISSION</span><strong id="transModeLabel">MANUAL</strong></div>
+   <select id="transMode"><option value="manual">Manual gearbox</option><option value="auto">Automatic gearbox</option></select>
+   <div class="field-label"><span>GEAR SELECTOR</span><strong id="gearLabel">N</strong></div>
+   <select id="gearSelect"><option value="R">R · Reverse</option><option value="N" selected>N · Neutral</option><option value="1">1 · First</option><option value="2">2 · Second</option><option value="3">3 · Third</option><option value="4">4 · Fourth</option><option value="5">5 · Fifth</option><option value="6">6 · Sixth</option></select>
+   <div class="controls"><button class="btn" id="shiftDown">− DOWNSHIFT</button><button class="btn" id="shiftUp">UPSHIFT +</button></div>
+   <div class="field-label"><span>CLUTCH PEDAL</span><strong id="clutchVal">100%</strong></div><input id="clutch" type="range" min="0" max="100" value="100">
+   <div class="field-label"><span>BRAKE</span><strong id="brakeVal">0%</strong></div><input id="brake" type="range" min="0" max="100" value="0">
+   <div class="below" style="grid-template-columns:1fr 1fr"><div class="metric"><div class="name">VEHICLE SPEED</div><div class="num"><span id="vehicleSpeed">0</span><span class="unit">km/h</span></div></div><div class="metric"><div class="name">GEAR</div><div class="num" id="gearReadout">N</div></div></div>
+   <div class="field-label"><span>REV LIMITER</span><strong id="limiterLabel">ACTIVE</strong></div><input id="limiter" type="range" min="1500" max="9000" step="100" value="6600">
+   <div class="field-label"><span>LIMITER SETPOINT</span><strong id="limiterValue">6,600 RPM</strong></div>
    <div class="field-label"><span>ENGINE AUDIO</span><strong id="audioState">OFF</strong></div>
    <div class="controls"><button class="btn" id="audioBtn">🔊 ENABLE AUDIO</button><button class="btn" id="revBtn">↗ REV ENGINE</button></div>
    <div class="field-label"><span>MASTER VOLUME</span><strong id="volumeVal">45%</strong></div><input id="volume" type="range" min="0" max="100" value="45">
@@ -74,7 +84,7 @@ footer{max-width:1450px;margin:0 auto;padding:0 20px 22px;color:#71859b;font-siz
  <section class="panel"><h2>04 / VIEW GUIDE</h2><div class="phase-desc">Drag to rotate the model. Scroll to zoom. Select another engine to change the mechanical layout. Use throttle and target RPM to change the simulation response. Enable audio after loading; your browser may require a tap before sound plays.</div><div class="legend"><span style="--c:#b7c7d8">Engine block</span><span style="--c:#e8a15e">Moving parts</span><span style="--c:#55d6e8">Air / energy</span></div></section>
 </aside>
 </main>
-<footer>ENGINE LAB is an educational visual prototype. Torque, power, temperature, fuel use, and engine behavior are simplified estimates for demonstration. It does not model combustion chemistry, emissions, component stress, or real-world operating limits.</footer>
+<footer>ENGINE LAB is an educational visual prototype. Gearbox, clutch, brake, vehicle speed, rev limiter, torque, power, temperature, fuel use, and engine behavior are simplified estimates for demonstration. It does not model combustion chemistry, emissions, component stress, or real-world operating limits.</footer>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -99,7 +109,7 @@ const alloy=new THREE.MeshStandardMaterial({color:0xb5c4d1,metalness:.9,roughnes
 const rubber=new THREE.MeshStandardMaterial({color:0x10151c,metalness:.08,roughness:.72});
 const glowMat=new THREE.MeshBasicMaterial({color:0x37d9ff,transparent:true,opacity:.55});
 const hotMat=new THREE.MeshBasicMaterial({color:0xff7b35,transparent:true,opacity:.72});
-let engine='i4',running=false,rpm=0,angle=0,throttle=35,target=3000,simSpeed=1,temp=20,fuel=100,load=0;
+let engine='i4',running=false,rpm=0,angle=0,throttle=35,target=3000,simSpeed=1,temp=20,fuel=100,load=0;\nlet gear='N',transMode='manual',clutch=100,brake=0,vehicleKph=0,limiterRpm=6600,limiterActive=true,limiterCut=false;
 let pistons=[],rods=[],crank=null,flywheel=null,camParts=[],engineGroup=new THREE.Group(),drag=false,lastX=0,lastY=0,rotY=-.45,rotX=.12,zoom=1;
 const configs={
  i4:{name:'Inline-4 Petrol Engine',sub:'Four-stroke spark ignition · 2.0 L concept model',info:'A four-cylinder, four-stroke spark-ignition concept. Watch the pistons move in sequence as the crankshaft rotates.',cyl:4,layout:'inline',rpm:7000,torque:210},
@@ -312,6 +322,57 @@ document.querySelector('#target').oninput=e=>{target=+e.target.value;document.qu
 document.querySelector('#speed').oninput=e=>{simSpeed=+e.target.value/100;document.querySelector('#speedVal').textContent=simSpeed.toFixed(1)+'×'};
 document.querySelector('#startBtn').onclick=()=>{running=true;document.querySelector('#startBtn').classList.add('running');document.querySelector('#startBtn').textContent='● ENGINE RUNNING';document.querySelector('#statusText').textContent='SYSTEM ACTIVE'};
 document.querySelector('#stopBtn').onclick=()=>{running=false;document.querySelector('#startBtn').classList.remove('running');document.querySelector('#startBtn').textContent='▶ START ENGINE';document.querySelector('#statusText').textContent='SYSTEM STANDBY'};
+
+const gearOrder=['R','N','1','2','3','4','5','6'];
+const gearRatios={R:-3.1,N:0,'1':3.35,'2':2.05,'3':1.42,'4':1,'5':.82,'6':.68};
+function setGear(g){
+ gear=String(g);document.querySelector('#gearSelect').value=gear;
+ document.querySelector('#gearLabel').textContent=gear;
+ document.querySelector('#gearReadout').textContent=gear;
+ document.querySelector('#gearPill').textContent='GEAR '+gear;
+}
+function setClutch(v){clutch=+v;document.querySelector('#clutch').value=clutch;document.querySelector('#clutchVal').textContent=clutch+'%';}
+function shift(dir){
+ if(transMode==='manual'&&clutch<65){document.querySelector('#statusText').textContent='PRESS CLUTCH TO SHIFT';return;}
+ let i=gearOrder.indexOf(gear);setGear(gearOrder[Math.max(0,Math.min(7,i+dir))]);
+}
+document.querySelector('#transMode').addEventListener('change',e=>{
+ transMode=e.target.value;document.querySelector('#transModeLabel').textContent=transMode.toUpperCase();
+ if(transMode==='auto'){setGear('1');setClutch(0);}
+});
+document.querySelector('#gearSelect').addEventListener('change',e=>{
+ if(transMode==='manual'&&clutch<65){e.target.value=gear;document.querySelector('#statusText').textContent='PRESS CLUTCH TO SHIFT';return;}
+ setGear(e.target.value);
+});
+document.querySelector('#shiftUp').onclick=()=>shift(1);
+document.querySelector('#shiftDown').onclick=()=>shift(-1);
+document.querySelector('#clutch').addEventListener('input',e=>setClutch(e.target.value));
+document.querySelector('#brake').addEventListener('input',e=>{brake=+e.target.value;document.querySelector('#brakeVal').textContent=brake+'%';});
+document.querySelector('#limiter').addEventListener('input',e=>{
+ limiterRpm=+e.target.value;document.querySelector('#limiterValue').textContent=limiterRpm.toLocaleString()+' RPM';
+});
+document.querySelector('#limiterLabel').addEventListener('click',()=>{
+ limiterActive=!limiterActive;document.querySelector('#limiterLabel').textContent=limiterActive?'ACTIVE':'OFF';
+});
+function drivetrainDemand(dt,maxRpm){
+ const ratio=gearRatios[gear]||0,coupling=1-clutch/100;
+ if(transMode==='auto'&&running){
+  if(rpm>limiterRpm*.78&&gear!=='6')setGear(String(Math.min(6,(+gear||0)+1)));
+  if(rpm<1700&&gear!=='1'&&gear!=='N')setGear(String(Math.max(1,(+gear||2)-1)));
+ }
+ const wheelRpm=Math.abs(vehicleKph)*55;
+ const linkedRpm=wheelRpm*Math.abs(ratio)*3.9;
+ const freeRpm=Math.max(700,Math.min(maxRpm,target*(.22+throttle*.011)));
+ const coupled=ratio!==0&&coupling>.03;
+ const desired=!running?0:(!coupled?freeRpm:freeRpm*(1-coupling)+Math.max(700,linkedRpm)*coupling);
+ const drive=running&&coupled?throttle/100*(1-brake/100):0;
+ vehicleKph+=(gear==='R'?-1:1)*drive*dt*7;
+ vehicleKph*=Math.max(0,1-dt*(.10+brake/100*5));
+ if(gear==='N'||clutch>95)vehicleKph*=Math.max(0,1-dt*.25);
+ if(brake>0&&Math.abs(vehicleKph)<.35)vehicleKph=0;
+ return Math.max(0,Math.min(maxRpm,desired));
+}
+
 function phaseInfo(){
  if(!running)return ['Engine stopped','Start the engine to see the cycle indicator.'];
  if(engine==='jet')return ['Turbine rotation','Compressor and turbine stages rotate together in this simplified model.'];
@@ -388,15 +449,17 @@ function updateAudio(now){
   const revTarget=revActive?Math.sin(Math.PI*(1-revEnvelope))*.22:0;
   audioSystem.revBoost+=(revTarget-audioSystem.revBoost)*.12;
   const soundRpm=active?rpm*(1+audioSystem.revBoost):0;
+  const firingPulse=Math.pow(Math.max(0,Math.sin(angle*(engine==='v8'?4:engine==='v6'?3:engine==='bike'?1:2))),2.1);
+  const limiterAudio=limiterCut?.12:1;
   const fundamental=p.base+soundRpm/60*p.harm;
   const t=ctx.currentTime;
   audioSystem.oscillators[0].frequency.setTargetAtTime(Math.max(18,fundamental),t,.045);
   audioSystem.oscillators[1].frequency.setTargetAtTime(Math.max(25,fundamental*2.01),t,.06);
   audioSystem.oscillators[2].frequency.setTargetAtTime(Math.max(20,fundamental*.5),t,.07);
   audioSystem.oscillators[0].type=p.shape;
-  audioSystem.engineGain.gain.setTargetAtTime(active?(.035+throttle/100*.105)*(engine==='jet'?1.25:1):0,t,.09);
-  audioSystem.noiseGain.gain.setTargetAtTime(active?p.noise*(.12+throttle/100*.6):0,t,.12);
-  audioSystem.filter.frequency.setTargetAtTime(engine==='jet'?900+rpmRatio*5200:450+rpmRatio*2400,t,.1);
+  audioSystem.engineGain.gain.setTargetAtTime(active?(.018+throttle/100*.07)*(0.55+firingPulse*.8)*limiterAudio*(engine==='jet'?1.25:1):0,t,.035);
+  audioSystem.noiseGain.gain.setTargetAtTime(active?p.noise*(.08+throttle/100*.48)*(0.72+firingPulse*.42)*limiterAudio:0,t,.055);
+  audioSystem.filter.frequency.setTargetAtTime(engine==='jet'?750+rpmRatio*3900:320+rpmRatio*1750,t,.14);
   audioSystem.master.gain.setTargetAtTime(audioSystem.volume,t,.05);
 }
 document.querySelector('#audioBtn').addEventListener('click',async()=>{
@@ -420,10 +483,12 @@ let last=performance.now(),time=0;
 function animate(now){
  requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.05);last=now;
  const cfg=configs[engine],max=cfg.rpm;
- const desired=running?Math.max(700,Math.min(max,target*(.22+throttle*.011))):0;
- rpm+=(desired-rpm)*Math.min(1,dt*2.2);
+ const desired=drivetrainDemand(dt,max);
+ rpm+=(desired-rpm)*Math.min(1,dt*(gear==='N'||clutch>95?2.6:4.0));
+ limiterCut=limiterActive&&running&&rpm>=limiterRpm&&(Math.floor(now/75)%2===0);
+ if(limiterActive&&rpm>limiterRpm+35)rpm=limiterRpm+35;
  const effectiveRpm=engine==='jet'?rpm*2:rpm;
- if(running){angle+=dt*effectiveRpm/60*Math.PI*2*simSpeed;temp=Math.min(105,temp+dt*(.7+throttle*.018));fuel=Math.max(0,fuel-dt*(.00045+throttle*.000018)*(effectiveRpm/3000));}
+ if(running){angle+=dt*effectiveRpm/60*Math.PI*2*simSpeed;temp=Math.min(105,temp+dt*(.7+throttle*.018));if(!limiterCut)fuel=Math.max(0,fuel-dt*(.00045+throttle*.000018)*(effectiveRpm/3000));}
  else{temp=Math.max(20,temp-dt*.45);if(rpm<30)rpm=0}
  time+=dt;updateMechanism(angle);updateVFX(dt,time);updateAudio(now);
  root.rotation.y=rotY;root.rotation.x=rotX;root.scale.setScalar(zoom);
@@ -431,7 +496,10 @@ function animate(now){
  renderer.render(scene,camera);
  const torque=running?(cfg.torque*(.38+throttle/160)*Math.max(.15,1-Math.pow(rpm/max,1.35)*.55)):0;
  const power=torque*rpm/9549;load=running?Math.round(throttle*.82+rpm/max*18):0;
- document.querySelector('#hudRpm').textContent=Math.round(rpm).toLocaleString();document.querySelector('#gaugeRpm').textContent=Math.round(rpm).toLocaleString();
+ document.querySelector('#hudRpm').textContent=Math.round(rpm).toLocaleString();
+ document.querySelector('#vehicleSpeed').textContent=Math.round(Math.abs(vehicleKph));
+ document.querySelector('#limiterHud').textContent=limiterCut?'REV LIMITER ACTIVE':(limiterActive?'LIMITER READY':'LIMITER DISABLED');
+ document.querySelector('#limiterHud').classList.toggle('limiter-on',limiterCut);document.querySelector('#gaugeRpm').textContent=Math.round(rpm).toLocaleString();
  document.querySelector('#torque').textContent=Math.round(torque);document.querySelector('#power').textContent=power.toFixed(1);document.querySelector('#load').textContent=load;
  document.querySelector('#rpmGauge').style.setProperty('--angle',(rpm/max*300)+'deg');
  document.querySelector('#temp').textContent=Math.round(temp)+'°C';document.querySelector('#tempBar').style.width=Math.min(100,(temp-20)/85*100)+'%';
