@@ -29,13 +29,14 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
 .phase{font-size:12px;font-weight:800;color:var(--orange);margin-bottom:5px}.phase-desc{font-size:10px;color:var(--muted);line-height:1.5}
 .bar{height:6px;border-radius:8px;background:#263649;overflow:hidden;margin-top:7px}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--orange));border-radius:8px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:9px}.legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px}
+#audioBtn.active{border-color:var(--green);color:var(--green);background:#173b32}
 footer{max-width:1450px;margin:0 auto;padding:0 20px 22px;color:#71859b;font-size:10px;line-height:1.5}
 @media(max-width:900px){main{grid-template-columns:1fr;padding:13px}.side{display:grid;grid-template-columns:1fr 1fr}.stage{height:55vw;min-height:340px}.viewtop h1{font-size:20px}}
 @media(max-width:560px){header{padding:0 14px}.header-right{font-size:9px}main{padding:10px;gap:11px}.viewtop{align-items:flex-start}.view-actions .btn{padding:8px}.stage{min-height:300px;height:78vw}.side{display:flex}.below{gap:6px}.metric{padding:10px}.metric .num{font-size:18px}.hud-value{font-size:21px}.stage-hint{display:none}}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="brandmark">EL</div> ENGINE LAB <span style="color:#5c7189;font-weight:500">/ SIMULATOR</span></div><div class="header-right"><span class="live-dot"></span> INTERACTIVE PROTOTYPE <span style="color:#43566c">v0.1</span></div></header>
+<header><div class="brand"><div class="brandmark">EL</div> ENGINE LAB <span style="color:#5c7189;font-weight:500">/ SIMULATOR</span></div><div class="header-right"><span class="live-dot"></span> INTERACTIVE PROTOTYPE <span style="color:#43566c">v0.3 AUDIO EDITION</span></div></header>
 <main>
 <section class="viewer">
  <div class="viewtop"><div><div class="eyebrow">VIRTUAL POWERTRAIN WORKSHOP</div><h1 id="engineTitle">Inline-4 Petrol Engine</h1><p id="engineSubtitle">Four-stroke spark ignition · 2.0 L concept model</p></div><div class="view-actions"><button class="btn" id="resetView">RESET VIEW</button></div></div>
@@ -61,13 +62,16 @@ footer{max-width:1450px;margin:0 auto;padding:0 20px 22px;color:#71859b;font-siz
   <div class="field-label"><span>RPM TARGET</span><strong id="targetVal">3,000 RPM</strong></div><input id="target" type="range" min="800" max="7000" step="100" value="3000">
   <div class="field-label"><span>SIMULATION SPEED</span><strong id="speedVal">1.0×</strong></div><input id="speed" type="range" min="25" max="200" value="100">
   <div class="controls"><button class="btn primary" id="startBtn">▶ START ENGINE</button><button class="btn" id="stopBtn">■ STOP</button></div>
+   <div class="field-label"><span>ENGINE AUDIO</span><strong id="audioState">OFF</strong></div>
+   <div class="controls"><button class="btn" id="audioBtn">🔊 ENABLE AUDIO</button><button class="btn" id="revBtn">↗ REV ENGINE</button></div>
+   <div class="field-label"><span>MASTER VOLUME</span><strong id="volumeVal">45%</strong></div><input id="volume" type="range" min="0" max="100" value="45">
  </section>
  <section class="panel"><h2>03 / LIVE TELEMETRY</h2>
   <div class="gauge-wrap"><div class="gauge" id="rpmGauge" style="--angle:0deg"><div class="gauge-inner"><b id="gaugeRpm">0</b><span>RPM</span></div></div><div style="flex:1"><div class="phase" id="phaseName">Engine stopped</div><div class="phase-desc" id="phaseDesc">Start the engine to see the cycle indicator.</div></div></div>
   <div class="field-label"><span>COOLANT TEMPERATURE</span><strong id="temp">20°C</strong></div><div class="bar"><i id="tempBar"></i></div>
   <div class="field-label"><span>SIMULATED FUEL LEVEL</span><strong id="fuel">100%</strong></div><div class="bar"><i id="fuelBar" style="width:100%"></i></div>
  </section>
- <section class="panel"><h2>04 / VIEW GUIDE</h2><div class="phase-desc">Drag to rotate the model. Scroll to zoom. Select another engine to change the mechanical layout. Use throttle and target RPM to change the simulation response.</div><div class="legend"><span style="--c:#b7c7d8">Engine block</span><span style="--c:#e8a15e">Moving parts</span><span style="--c:#55d6e8">Air / energy</span></div></section>
+ <section class="panel"><h2>04 / VIEW GUIDE</h2><div class="phase-desc">Drag to rotate the model. Scroll to zoom. Select another engine to change the mechanical layout. Use throttle and target RPM to change the simulation response. Enable audio after loading; your browser may require a tap before sound plays.</div><div class="legend"><span style="--c:#b7c7d8">Engine block</span><span style="--c:#e8a15e">Moving parts</span><span style="--c:#55d6e8">Air / energy</span></div></section>
 </aside>
 </main>
 <footer>ENGINE LAB is an educational visual prototype. Torque, power, temperature, fuel use, and engine behavior are simplified estimates for demonstration. It does not model combustion chemistry, emissions, component stress, or real-world operating limits.</footer>
@@ -318,6 +322,100 @@ function phaseInfo(){
  if(deg<270)return ['Power stroke','The power phase drives the piston down in this four-stroke sequence.'];
  return ['Exhaust stroke','The piston moves up during the exhaust phase.'];
 }
+
+// Procedural engine audio. Browsers require a user gesture before audio can start.
+const audioSystem = {
+  ctx:null, master:null, engineGain:null, noiseGain:null, oscillators:[],
+  enabled:false, volume:0.45, revUntil:0, revBoost:0, lastRpm:0
+};
+function createNoiseBuffer(ctx){
+  const length=ctx.sampleRate*2, buffer=ctx.createBuffer(1,length,ctx.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++) data[i]=(Math.random()*2-1)*0.45;
+  return buffer;
+}
+function audioProfile(){
+  return ({
+    i4:{base:36,harm:2.02,noise:.12,shape:'sawtooth'},
+    v8:{base:27,harm:2.48,noise:.19,shape:'sawtooth'},
+    bike:{base:43,harm:1.52,noise:.10,shape:'square'},
+    v6:{base:30,harm:1.82,noise:.23,shape:'sawtooth'},
+    jet:{base:95,harm:3.4,noise:.28,shape:'sawtooth'},
+    steam:{base:18,harm:1.15,noise:.16,shape:'triangle'}
+  })[engine] || {base:30,harm:2,noise:.1,shape:'sawtooth'};
+}
+async function enableAudio(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){document.querySelector('#audioState').textContent='UNAVAILABLE';return;}
+  if(!audioSystem.ctx){
+    const ctx=new AC();
+    const master=ctx.createGain(); master.gain.value=audioSystem.volume; master.connect(ctx.destination);
+    const engineGain=ctx.createGain(); engineGain.gain.value=0; engineGain.connect(master);
+    const filter=ctx.createBiquadFilter(); filter.type='lowpass'; filter.frequency.value=1400; filter.Q.value=.7; filter.connect(engineGain);
+    const noiseGain=ctx.createGain(); noiseGain.gain.value=0; noiseGain.connect(filter);
+    const noise=ctx.createBufferSource(); noise.buffer=createNoiseBuffer(ctx); noise.loop=true; noise.connect(noiseGain); noise.start();
+    const oscA=ctx.createOscillator(), oscB=ctx.createOscillator(), oscC=ctx.createOscillator();
+    oscA.type='sawtooth'; oscB.type='triangle'; oscC.type='square';
+    const mixA=ctx.createGain(), mixB=ctx.createGain(), mixC=ctx.createGain();
+    mixA.gain.value=.48; mixB.gain.value=.28; mixC.gain.value=.07;
+    oscA.connect(mixA);oscB.connect(mixB);oscC.connect(mixC);
+    mixA.connect(filter);mixB.connect(filter);mixC.connect(filter);
+    oscA.start();oscB.start();oscC.start();
+    audioSystem.ctx=ctx;audioSystem.master=master;audioSystem.engineGain=engineGain;
+    audioSystem.noiseGain=noiseGain;audioSystem.filter=filter;
+    audioSystem.oscillators=[oscA,oscB,oscC];
+  }
+  await audioSystem.ctx.resume();
+  audioSystem.enabled=true;
+  document.querySelector('#audioState').textContent='ON';
+  document.querySelector('#audioBtn').textContent='🔇 DISABLE AUDIO';
+  document.querySelector('#audioBtn').classList.add('active');
+}
+function disableAudio(){
+  audioSystem.enabled=false;
+  if(audioSystem.engineGain) audioSystem.engineGain.gain.setTargetAtTime(0,audioSystem.ctx.currentTime,.08);
+  if(audioSystem.noiseGain) audioSystem.noiseGain.gain.setTargetAtTime(0,audioSystem.ctx.currentTime,.08);
+  document.querySelector('#audioState').textContent='OFF';
+  document.querySelector('#audioBtn').textContent='🔊 ENABLE AUDIO';
+  document.querySelector('#audioBtn').classList.remove('active');
+}
+function updateAudio(now){
+  if(!audioSystem.enabled||!audioSystem.ctx)return;
+  const ctx=audioSystem.ctx, p=audioProfile(), active=running&&rpm>80;
+  const rpmRatio=Math.max(0,Math.min(1,rpm/(configs[engine].rpm||7000)));
+  const revActive=now<audioSystem.revUntil;
+  const revEnvelope=revActive?Math.min(1,(audioSystem.revUntil-now)/650):0;
+  const revTarget=revActive?Math.sin(Math.PI*(1-revEnvelope))*.22:0;
+  audioSystem.revBoost+=(revTarget-audioSystem.revBoost)*.12;
+  const soundRpm=active?rpm*(1+audioSystem.revBoost):0;
+  const fundamental=p.base+soundRpm/60*p.harm;
+  const t=ctx.currentTime;
+  audioSystem.oscillators[0].frequency.setTargetAtTime(Math.max(18,fundamental),t,.045);
+  audioSystem.oscillators[1].frequency.setTargetAtTime(Math.max(25,fundamental*2.01),t,.06);
+  audioSystem.oscillators[2].frequency.setTargetAtTime(Math.max(20,fundamental*.5),t,.07);
+  audioSystem.oscillators[0].type=p.shape;
+  audioSystem.engineGain.gain.setTargetAtTime(active?(.035+throttle/100*.105)*(engine==='jet'?1.25:1):0,t,.09);
+  audioSystem.noiseGain.gain.setTargetAtTime(active?p.noise*(.12+throttle/100*.6):0,t,.12);
+  audioSystem.filter.frequency.setTargetAtTime(engine==='jet'?900+rpmRatio*5200:450+rpmRatio*2400,t,.1);
+  audioSystem.master.gain.setTargetAtTime(audioSystem.volume,t,.05);
+}
+document.querySelector('#audioBtn').addEventListener('click',async()=>{
+  if(audioSystem.enabled)disableAudio();else await enableAudio();
+});
+document.querySelector('#volume').addEventListener('input',e=>{
+  audioSystem.volume=+e.target.value/100;
+  document.querySelector('#volumeVal').textContent=e.target.value+'%';
+  if(audioSystem.master&&audioSystem.ctx)audioSystem.master.gain.setTargetAtTime(audioSystem.volume,audioSystem.ctx.currentTime,.04);
+});
+document.querySelector('#revBtn').addEventListener('click',async()=>{
+  if(!audioSystem.enabled)await enableAudio();
+  if(!running){running=true;document.querySelector('#startBtn').classList.add('running');document.querySelector('#startBtn').textContent='● ENGINE RUNNING';document.querySelector('#statusText').textContent='SYSTEM ACTIVE';}
+  audioSystem.revUntil=performance.now()+950;
+  throttle=Math.max(throttle,72);
+  document.querySelector('#throttle').value=throttle;
+  document.querySelector('#throttleVal').textContent=throttle+'%';
+});
+
 let last=performance.now(),time=0;
 function animate(now){
  requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.05);last=now;
@@ -327,7 +425,7 @@ function animate(now){
  const effectiveRpm=engine==='jet'?rpm*2:rpm;
  if(running){angle+=dt*effectiveRpm/60*Math.PI*2*simSpeed;temp=Math.min(105,temp+dt*(.7+throttle*.018));fuel=Math.max(0,fuel-dt*(.00045+throttle*.000018)*(effectiveRpm/3000));}
  else{temp=Math.max(20,temp-dt*.45);if(rpm<30)rpm=0}
- time+=dt;updateMechanism(angle);updateVFX(dt,time);
+ time+=dt;updateMechanism(angle);updateVFX(dt,time);updateAudio(now);
  root.rotation.y=rotY;root.rotation.x=rotX;root.scale.setScalar(zoom);
  camera.position.set(6.4,4.2,8.5);camera.lookAt(0,.12,0);
  renderer.render(scene,camera);
@@ -341,6 +439,11 @@ function animate(now){
  const [pn,pd]=phaseInfo();document.querySelector('#phaseName').textContent=pn;document.querySelector('#phaseDesc').textContent=pd;
  document.querySelector('#phasePill').textContent=running?'● '+pn.toUpperCase():'● ENGINE STOPPED';
 }
+document.addEventListener('keydown',e=>{
+  if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+  if(e.code==='Space'){e.preventDefault();running=!running;document.querySelector(running?'#startBtn':'#stopBtn').click();}
+  if(e.key.toLowerCase()==='r'){if(audioSystem.enabled){audioSystem.revUntil=performance.now()+950;}}
+});
 setEngine('i4');requestAnimationFrame(animate);
 </script>
 </body>
