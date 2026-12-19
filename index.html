@@ -34,9 +34,65 @@ footer{max-width:1450px;margin:0 auto;padding:0 20px 22px;color:#71859b;font-siz
 @media(max-width:900px){main{grid-template-columns:1fr;padding:13px}.side{display:grid;grid-template-columns:1fr 1fr}.stage{height:55vw;min-height:340px}.viewtop h1{font-size:20px}}
 @media(max-width:560px){header{padding:0 14px}.header-right{font-size:9px}main{padding:10px;gap:11px}.viewtop{align-items:flex-start}.view-actions .btn{padding:8px}.stage{min-height:300px;height:78vw}.side{display:flex}.below{gap:6px}.metric{padding:10px}.metric .num{font-size:18px}.hud-value{font-size:21px}.stage-hint{display:none}}
 </style>
+<style>
+body:not(.engine-choice-made) > :not(#engineChoice):not(script):not(style){visibility:hidden}
+body.engine-choice-made > :not(#engineChoice){visibility:visible}
+</style>
+
+
+<style>
+@media(min-width:900px){
+ .simulator-layout,.engine-workspace,.main-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.85fr);gap:18px;align-items:start}
+}
+@media(max-width:899px){
+ .simulator-layout,.engine-workspace,.main-grid{display:flex;flex-direction:column;gap:14px}
+}
+</style>
+
 </head>
 <body>
-<header><div class="brand"><div class="brandmark">EL</div> ENGINE LAB <span style="color:#5c7189;font-weight:500">/ SIMULATOR</span></div><div class="header-right"><span class="live-dot"></span> INTERACTIVE PROTOTYPE <span style="color:#43566c">v0.4 DRIVETRAIN EDITION</span></div></header>
+
+<style>
+#engineChoice{position:fixed;inset:0;z-index:1000;background:radial-gradient(circle at 50% 10%,#172b3c,#070d16 65%);display:flex;align-items:center;justify-content:center;padding:22px;color:#edf5ff;font-family:inherit}
+#engineChoice .choice-wrap{width:min(900px,100%);text-align:center}
+#engineChoice .choice-kicker{font-size:11px;letter-spacing:3px;color:#70d6c5;font-weight:800}
+#engineChoice h1{font-size:clamp(28px,6vw,48px);margin:12px 0 8px;letter-spacing:-1px}
+#engineChoice p{color:#a9b8c9;line-height:1.6;margin:0 auto 26px;max-width:560px}
+#engineChoice .choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;text-align:left}
+#engineChoice .choice-card{background:linear-gradient(145deg,#172638,#0d1724);border:1px solid #30465c;border-radius:18px;padding:22px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between}
+#engineChoice .choice-card h2{font-size:20px;margin:12px 0 7px}
+#engineChoice .choice-card p{font-size:13px;margin:0;color:#a9b8c9}
+#engineChoice .choice-icon{font-size:30px}
+#engineChoice button{border:0;border-radius:10px;padding:13px 16px;font-weight:800;cursor:pointer;background:#71d9c7;color:#07131b;width:100%;margin-top:18px}
+#engineChoice .preset-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#engineChoice .preset-row button{width:auto;flex:1;min-width:110px;margin:0;background:#20354a;color:#e7f3ff;border:1px solid #3c5872}
+@media(max-width:600px){#engineChoice .choice-grid{grid-template-columns:1fr}#engineChoice .choice-card{min-height:160px}}
+#engineChoice[hidden]{display:none!important}
+</style>
+<div id="engineChoice">
+ <div class="choice-wrap">
+  <div class="choice-kicker">ENGINE LAB · SIMULATOR</div>
+  <h1>What are we building today?</h1>
+  <p>Start with a custom engine or load a preset. Your 3D engine and its controls will appear together once you choose.</p>
+  <div class="choice-grid">
+   <section class="choice-card">
+    <div><div class="choice-icon">⚙️</div><h2>Build an Engine</h2><p>Choose the layout, cylinder count, displacement, fuel, aspiration and redline.</p></div>
+    <button id="choiceBuild">BUILD CUSTOM ENGINE</button>
+   </section>
+   <section class="choice-card">
+    <div><div class="choice-icon">🏁</div><h2>Use a Preset</h2><p>Start with a ready-made engine setup. You can customize it after loading.</p>
+     <div class="preset-row">
+      <button data-preset="inline4">Inline-4</button>
+      <button data-preset="v6">V6</button>
+      <button data-preset="v8">V8</button>
+     </div>
+    </div>
+   </section>
+  </div>
+ </div>
+</div>
+
+<header><button id="changeEngineChoice" type="button" style="float:right;padding:8px 12px;border-radius:8px;border:1px solid #456078;background:#152638;color:#e8f2ff;font-weight:700">CHANGE ENGINE</button><div class="brand"><div class="brandmark">EL</div> ENGINE LAB <span style="color:#5c7189;font-weight:500">/ SIMULATOR</span></div><div class="header-right"><span class="live-dot"></span> INTERACTIVE PROTOTYPE <span style="color:#43566c">v0.5 ENGINE BUILDER</span></div></header>
 <main>
 <section class="viewer">
  <div class="viewtop"><div><div class="eyebrow">VIRTUAL POWERTRAIN WORKSHOP</div><h1 id="engineTitle">Inline-4 Petrol Engine</h1><p id="engineSubtitle">Four-stroke spark ignition · 2.0 L concept model</p></div><div class="view-actions"><button class="btn" id="resetView">RESET VIEW</button></div></div>
@@ -46,6 +102,9 @@ footer{max-width:1450px;margin:0 auto;padding:0 20px 22px;color:#71859b;font-siz
   <div class="hud right"><div class="hud-label">SIMULATION MODE</div><div class="hud-value" style="font-size:17px" id="hudMode">INLINE-4</div><div class="hud-small">3D MECHANISM VIEW</div></div>
   <div class="hud bottom"><span class="pill" id="phasePill">● ENGINE STOPPED</span><span class="pill" id="gearPill">GEAR N</span><span class="pill">DRAG TO ORBIT</span><span class="pill">SCROLL TO ZOOM</span></div>
   <div class="stage-hint">CONCEPTUAL MECHANICAL MODEL · NOT A REAL ENGINE ECU</div>
+  <div id="renderError" style="display:none;position:absolute;z-index:4;inset:18px;align-items:center;justify-content:center;text-align:center;padding:20px;background:#091321eF;border:1px solid #ff9b54;border-radius:12px;color:#ffe0c7;font-size:13px;line-height:1.5">
+   <div><strong>3D ENGINE COULD NOT LOAD</strong><br><span id="renderErrorText">Check your connection and reload the page.</span></div>
+  </div>
  </div>
  <div class="below">
   <div class="metric"><div class="name">EST. TORQUE</div><div class="num"><span id="torque">0</span><span class="unit">Nm</span></div></div>
@@ -54,10 +113,16 @@ footer{max-width:1450px;margin:0 auto;padding:0 20px 22px;color:#71859b;font-siz
  </div>
 </section>
 <aside class="side">
- <section class="panel"><h2>01 / POWERTRAIN SELECTOR</h2><select id="engineSelect">
-  <option value="i4">Inline-4 Petrol</option><option value="v8">V8 Petrol</option><option value="bike">Single-cylinder Motorcycle</option><option value="v6">V6 Diesel Concept</option><option value="jet">Jet Turbine</option><option value="steam">Steam Engine</option>
- </select><div class="engine-info" id="engineInfo">A four-cylinder, four-stroke spark-ignition concept. Watch the pistons move in sequence as the crankshaft rotates.</div></section>
- <section class="panel"><h2>02 / ENGINE CONTROLS</h2>
+ <section class="panel"><h2>01 / ENGINE BUILDER</h2>
+  <div class="field-label"><span>CYLINDERS</span><strong id="cylinderVal">4</strong></div><input id="cylinders" type="range" min="1" max="12" step="1" value="4">
+  <div class="field-label"><span>CYLINDER LAYOUT</span></div><select id="layout"><option value="inline">Inline</option><option value="v">V configuration</option></select>
+  <div class="field-label"><span>DISPLACEMENT</span><strong id="displacementVal">2.0 L</strong></div><input id="displacement" type="range" min="0.5" max="8" step="0.1" value="2">
+  <div class="field-label"><span>FUEL TYPE</span></div><select id="fuelType"><option value="petrol">Petrol</option><option value="diesel">Diesel</option></select>
+  <div class="field-label"><span>INDUCTION</span></div><select id="induction"><option value="na">Naturally aspirated</option><option value="turbo">Turbocharged</option><option value="supercharger">Supercharged</option></select>
+  <div class="field-label"><span>MAXIMUM RPM</span><strong id="builderRpmVal">7,000 RPM</strong></div><input id="builderRpm" type="range" min="2000" max="10000" step="100" value="7000">
+  <button class="btn primary" id="buildBtn" style="width:100%;margin-top:13px">BUILD / UPDATE ENGINE</button>
+  <div class="engine-info" id="engineInfo">Set the engine specifications, then build it. The 3D model and simulation will update from your design.</div></section>
+ <section class="panel"><h2>02 / SIMULATION & DRIVETRAIN</h2>
   <div class="field-label"><span>THROTTLE</span><strong id="throttleVal">35%</strong></div><input id="throttle" type="range" min="0" max="100" value="35">
   <div class="field-label"><span>RPM TARGET</span><strong id="targetVal">3,000 RPM</strong></div><input id="target" type="range" min="800" max="7000" step="100" value="3000">
   <div class="field-label"><span>SIMULATION SPEED</span><strong id="speedVal">1.0×</strong></div><input id="speed" type="range" min="25" max="200" value="100">
@@ -81,15 +146,23 @@ footer{max-width:1450px;margin:0 auto;padding:0 20px 22px;color:#71859b;font-siz
   <div class="field-label"><span>COOLANT TEMPERATURE</span><strong id="temp">20°C</strong></div><div class="bar"><i id="tempBar"></i></div>
   <div class="field-label"><span>SIMULATED FUEL LEVEL</span><strong id="fuel">100%</strong></div><div class="bar"><i id="fuelBar" style="width:100%"></i></div>
  </section>
- <section class="panel"><h2>04 / VIEW GUIDE</h2><div class="phase-desc">Drag to rotate the model. Scroll to zoom. Select another engine to change the mechanical layout. Use throttle and target RPM to change the simulation response. Enable audio after loading; your browser may require a tap before sound plays.</div><div class="legend"><span style="--c:#b7c7d8">Engine block</span><span style="--c:#e8a15e">Moving parts</span><span style="--c:#55d6e8">Air / energy</span></div></section>
+ <section class="panel"><h2>04 / VIEW GUIDE</h2><div class="phase-desc">Drag to rotate the model. Scroll to zoom. Build a custom engine in the Engine Builder. Use the simulation and drivetrain controls to test its response. Enable audio after loading; your browser may require a tap before sound plays.</div><div class="legend"><span style="--c:#b7c7d8">Engine block</span><span style="--c:#e8a15e">Moving parts</span><span style="--c:#55d6e8">Air / energy</span></div></section>
 </aside>
 </main>
-<footer>ENGINE LAB is an educational visual prototype. Gearbox, clutch, brake, vehicle speed, rev limiter, torque, power, temperature, fuel use, and engine behavior are simplified estimates for demonstration. It does not model combustion chemistry, emissions, component stress, or real-world operating limits.</footer>
+<footer>ENGINE LAB is an educational visual prototype. Geometry, torque, power, audio, gearbox, clutch, brake, vehicle speed, limiter, temperature, and fuel use are simplified estimates. The current builder supports inline and V piston configurations. More layouts can be added as separate mechanical systems. It does not model combustion chemistry, emissions, component stress, or real-world operating limits.</footer>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 const canvas=document.querySelector('#scene');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+let renderer;
+try{
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+}catch(err){
+ const box=document.querySelector('#renderError');
+ box.style.display='flex';
+ document.querySelector('#renderErrorText').textContent='Your browser could not create a WebGL display. Try Safari or Chrome with hardware acceleration enabled.';
+ throw err;
+}
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x101b2a,10,24);
 const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(6,4.5,8);
@@ -109,29 +182,32 @@ const alloy=new THREE.MeshStandardMaterial({color:0xb5c4d1,metalness:.9,roughnes
 const rubber=new THREE.MeshStandardMaterial({color:0x10151c,metalness:.08,roughness:.72});
 const glowMat=new THREE.MeshBasicMaterial({color:0x37d9ff,transparent:true,opacity:.55});
 const hotMat=new THREE.MeshBasicMaterial({color:0xff7b35,transparent:true,opacity:.72});
-let engine='i4',running=false,rpm=0,angle=0,throttle=35,target=3000,simSpeed=1,temp=20,fuel=100,load=0;\nlet gear='N',transMode='manual',clutch=100,brake=0,vehicleKph=0,limiterRpm=6600,limiterActive=true,limiterCut=false;
+let engine='custom',running=false,rpm=0,angle=0,throttle=35,target=3000,simSpeed=1,temp=20,fuel=100,load=0;
+let gear='N',transMode='manual',clutch=100,brake=0,vehicleKph=0,limiterRpm=6600,limiterActive=true,limiterCut=false;
 let pistons=[],rods=[],crank=null,flywheel=null,camParts=[],engineGroup=new THREE.Group(),drag=false,lastX=0,lastY=0,rotY=-.45,rotX=.12,zoom=1;
-const configs={
- i4:{name:'Inline-4 Petrol Engine',sub:'Four-stroke spark ignition · 2.0 L concept model',info:'A four-cylinder, four-stroke spark-ignition concept. Watch the pistons move in sequence as the crankshaft rotates.',cyl:4,layout:'inline',rpm:7000,torque:210},
- v8:{name:'V8 Petrol Engine',sub:'Four-stroke V configuration · 5.0 L concept model',info:'Eight cylinders arranged in two banks. The two cylinder banks form a V around a shared crankshaft.',cyl:8,layout:'v',rpm:6500,torque:430},
- bike:{name:'Single-cylinder Motorcycle',sub:'Four-stroke single · 250 cc concept model',info:'A compact single-cylinder motorcycle layout. One piston drives the crankshaft through a connecting rod.',cyl:1,layout:'single',rpm:9000,torque:22},
- v6:{name:'V6 Diesel Concept',sub:'Four-stroke compression ignition · 3.0 L concept model',info:'Six cylinders in a V layout. This simplified view focuses on piston and crank motion, not diesel combustion.',cyl:6,layout:'v6',rpm:5500,torque:420},
- jet:{name:'Jet Turbine',sub:'Axial-flow turbine · simplified rotor model',info:'A simplified turbine rotor with compressor and turbine stages. Rotor speed is visual only and is not a thermodynamic jet model.',cyl:0,layout:'jet',rpm:12000,torque:0},
- steam:{name:'Steam Engine',sub:'Piston and crank · simplified steam power',info:'A simplified reciprocating steam engine. A crank converts piston motion into rotary motion.',cyl:1,layout:'steam',rpm:900,torque:120}
-};
+const configs={custom:{name:'Custom Inline-4 Petrol Engine',sub:'2.0 L · naturally aspirated · 7,000 RPM redline',info:'A custom engine generated from your selected specifications.',cyl:4,layout:'inline',rpm:7000,torque:210,displacement:2,fuelType:'petrol',induction:'na'}};
 function matBox(w,h,d,mat,x=0,y=0,z=0,parent=root){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function cyl(r1,r2,len,mat,x,y,z,rotX=0,rotY=0,parent=root){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,24),mat);m.position.set(x,y,z);m.rotation.set(rotX,rotY,0);m.castShadow=true;parent.add(m);return m}
 function rodBetween(obj,a,b,r=.065){const v=new THREE.Vector3().subVectors(b,a);obj.position.copy(a).add(b).multiplyScalar(.5);obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());obj.scale.y=v.length();}
-function clearGroup(g){while(g.children.length){const o=g.children.pop();if(o.children?.length)clearGroup(o);if(o.geometry)o.geometry.dispose();o.parent=null;}}
+function clearGroup(g){
+ while(g.children.length){
+  const o=g.children[g.children.length-1];
+  g.remove(o);
+  if(o.children?.length)clearGroup(o);
+  if(o.geometry)o.geometry.dispose();
+ }
+}
 function buildEngine(){
- clearGroup(root);pistons=[];rods=[];camParts=[];crank=null;flywheel=null;
- root.add(engineGroup);clearGroup(engineGroup);
+ // Keep the engine group attached to the scene. Rebuild only its contents.
+ if(engineGroup.parent!==root)root.add(engineGroup);
+ clearGroup(engineGroup);
+ pistons=[];rods=[];camParts=[];crank=null;flywheel=null;
  const cfg=configs[engine];
  if(engine==='jet'){buildJet();buildVFX();return}
  if(engine==='steam'){buildSteam();buildVFX();return}
- const n=cfg.cyl, isV=cfg.layout==='v'||cfg.layout==='v6';
- const bankCount=isV?n/2:n, spacing=isV?1.02:.91;
- const width=isV?Math.max(3.3,bankCount*1.02+1):Math.max(2.8,n*.91+1);
+ const n=cfg.cyl, isV=cfg.layout==='v';
+ const splitBank=isV, bankCount=splitBank?n/2:n, spacing=splitBank?1.02:.91;
+ const width=splitBank?Math.max(3.3,bankCount*1.02+1):Math.max(2.8,n*.91+1);
  // Deep cast-aluminium crankcase with lower oil sump.
  matBox(width,.86,2.12,blockMat,0,-.37,0,engineGroup);
  matBox(width*.78,.43,1.55,darkMetal,0,-.96,0,engineGroup);
@@ -150,8 +226,8 @@ function buildEngine(){
  }
  const crankPoints=[];
  for(let i=0;i<n;i++){
-  const bank=isV?(i<bankCount?-1:1):0;
-  const local=isV?i%bankCount:i;
+  const bank=splitBank?(i<bankCount?-1:1):0;
+  const local=splitBank?i%bankCount:i;
   const x=(local-(bankCount-1)/2)*spacing;
   const z=isV?bank*.48:0;
   const tilt=isV?(bank<0?-.34:.34):0;
@@ -181,7 +257,7 @@ function buildEngine(){
   }
   const wrist=cyl(.075,.075,.56,alloy,0,0,0,Math.PI/2,0,pg);
   // Connecting rod with big and small-end bearings.
-  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.075,.052,1,16),orange);rod.castShadow=true;rod.receiveShadow=true;engineGroup.add(rod);
+  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.075,.052,1,16),orange);rod.castShadow=true;rod.receiveShadow=true;engineGroup.add(rod);rods.push(rod);
   const smallEnd=cyl(.105,.105,.14,alloy,x,.3,z,0,0,engineGroup);
   const crankPin=cyl(.115,.115,.48,orange,x,-.78,z,0,0,engineGroup);
   pistons.push({group:pg,rod,x,z,tilt,phase:i*Math.PI*2/n+(n===4?Math.PI:0),crankPin});
@@ -315,13 +391,59 @@ canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('poi
 canvas.addEventListener('pointermove',e=>{if(!drag)return;rotY+=(e.clientX-lastX)*.008;rotX+=(e.clientY-lastY)*.006;rotX=Math.max(-.8,Math.min(.8,rotX));lastX=e.clientX;lastY=e.clientY});
 canvas.addEventListener('wheel',e=>{zoom=Math.max(.65,Math.min(1.6,zoom+e.deltaY*.001));e.preventDefault()},{passive:false});
 document.querySelector('#resetView').onclick=()=>{rotY=-.45;rotX=.12;zoom=1};
-function setEngine(v){engine=v;const c=configs[v];document.querySelector('#engineTitle').textContent=c.name;document.querySelector('#engineSubtitle').textContent=c.sub;document.querySelector('#engineInfo').textContent=c.info;document.querySelector('#hudMode').textContent=v.toUpperCase();target=Math.min(target,c.rpm);document.querySelector('#target').max=c.rpm;document.querySelector('#target').value=target;document.querySelector('#targetVal').textContent=target.toLocaleString()+' RPM';buildEngine()}
-document.querySelector('#engineSelect').onchange=e=>setEngine(e.target.value);
+function applyEngineBuild(){
+ const cylinders=+document.querySelector('#cylinders').value;
+ const layout=document.querySelector('#layout').value;
+ const displacement=+document.querySelector('#displacement').value;
+ const fuelType=document.querySelector('#fuelType').value;
+ const induction=document.querySelector('#induction').value;
+ const maxRpm=+document.querySelector('#builderRpm').value;
+ let count=cylinders;
+ if(layout==='v'&&count<2)count=2;
+ if(layout==='v'&&count%2)count-=1;
+ document.querySelector('#cylinders').value=count;
+ document.querySelector('#cylinderVal').textContent=String(count);
+ const torqueBase=displacement*(fuelType==='diesel'?105:induction==='turbo'?145:induction==='supercharger'?135:105);
+ const torque=Math.round(torqueBase*(1+Math.max(0,count-4)*.025));
+ const layoutName=layout==='v'?'V':'Inline';
+ const inductionName=induction==='na'?'naturally aspirated':induction==='turbo'?'turbocharged':'supercharged';
+ const title=`${layoutName}-${count} ${fuelType==='diesel'?'Diesel':'Petrol'} Engine`;
+ const cfg={name:title,sub:`${displacement.toFixed(1)} L · ${inductionName} · ${maxRpm.toLocaleString()} RPM redline`,info:`${count} cylinders in a ${layoutName.toLowerCase()} layout. ${displacement.toFixed(1)} L displacement, ${fuelType} fuel, ${inductionName} induction.`,cyl:count,layout,rpm:maxRpm,torque,displacement,fuelType,induction};
+ configs.custom=cfg;engine='custom';running=false;rpm=0;angle=0;vehicleKph=0;
+ document.querySelector('#engineTitle').textContent=cfg.name;
+ document.querySelector('#engineSubtitle').textContent=cfg.sub;
+ document.querySelector('#engineInfo').textContent=cfg.info;
+ document.querySelector('#hudMode').textContent=layoutName.toUpperCase();
+ document.querySelector('#statusText').textContent='ENGINE CONFIGURATION UPDATED';
+ document.querySelector('#startBtn').classList.remove('running');document.querySelector('#startBtn').textContent='▶ START ENGINE';
+ target=Math.min(target,maxRpm);document.querySelector('#target').max=maxRpm;document.querySelector('#target').value=target;
+ document.querySelector('#targetVal').textContent=target.toLocaleString()+' RPM';
+ document.querySelector('#limiter').max=maxRpm;limiterRpm=Math.min(limiterRpm,maxRpm);document.querySelector('#limiter').value=limiterRpm;
+ document.querySelector('#limiterValue').textContent=limiterRpm.toLocaleString()+' RPM';
+ buildEngine();
+}
+document.querySelector('#cylinders').addEventListener('input',e=>document.querySelector('#cylinderVal').textContent=e.target.value);
+document.querySelector('#displacement').addEventListener('input',e=>document.querySelector('#displacementVal').textContent=(+e.target.value).toFixed(1)+' L');
+document.querySelector('#builderRpm').addEventListener('input',e=>document.querySelector('#builderRpmVal').textContent=(+e.target.value).toLocaleString()+' RPM');
+document.querySelector('#buildBtn').addEventListener('click',applyEngineBuild);
 document.querySelector('#throttle').oninput=e=>{throttle=+e.target.value;document.querySelector('#throttleVal').textContent=throttle+'%'};
 document.querySelector('#target').oninput=e=>{target=+e.target.value;document.querySelector('#targetVal').textContent=target.toLocaleString()+' RPM'};
 document.querySelector('#speed').oninput=e=>{simSpeed=+e.target.value/100;document.querySelector('#speedVal').textContent=simSpeed.toFixed(1)+'×'};
-document.querySelector('#startBtn').onclick=()=>{running=true;document.querySelector('#startBtn').classList.add('running');document.querySelector('#startBtn').textContent='● ENGINE RUNNING';document.querySelector('#statusText').textContent='SYSTEM ACTIVE'};
-document.querySelector('#stopBtn').onclick=()=>{running=false;document.querySelector('#startBtn').classList.remove('running');document.querySelector('#startBtn').textContent='▶ START ENGINE';document.querySelector('#statusText').textContent='SYSTEM STANDBY'};
+function startEngine(){
+ if(!configs[engine]){document.querySelector('#statusText').textContent='BUILD AN ENGINE FIRST';return;}
+ running=true;
+ document.querySelector('#startBtn').classList.add('running');
+ document.querySelector('#startBtn').textContent='● ENGINE RUNNING';
+ document.querySelector('#statusText').textContent='SYSTEM ACTIVE';
+}
+function stopEngine(){
+ running=false;
+ document.querySelector('#startBtn').classList.remove('running');
+ document.querySelector('#startBtn').textContent='▶ START ENGINE';
+ document.querySelector('#statusText').textContent='SYSTEM STANDBY';
+}
+document.querySelector('#startBtn').addEventListener('click',startEngine);
+document.querySelector('#stopBtn').addEventListener('click',stopEngine);
 
 const gearOrder=['R','N','1','2','3','4','5','6'];
 const gearRatios={R:-3.1,N:0,'1':3.35,'2':2.05,'3':1.42,'4':1,'5':.82,'6':.68};
@@ -396,14 +518,8 @@ function createNoiseBuffer(ctx){
   return buffer;
 }
 function audioProfile(){
-  return ({
-    i4:{base:36,harm:2.02,noise:.12,shape:'sawtooth'},
-    v8:{base:27,harm:2.48,noise:.19,shape:'sawtooth'},
-    bike:{base:43,harm:1.52,noise:.10,shape:'square'},
-    v6:{base:30,harm:1.82,noise:.23,shape:'sawtooth'},
-    jet:{base:95,harm:3.4,noise:.28,shape:'sawtooth'},
-    steam:{base:18,harm:1.15,noise:.16,shape:'triangle'}
-  })[engine] || {base:30,harm:2,noise:.1,shape:'sawtooth'};
+ const cfg=configs[engine]||configs.custom, cylinders=Math.max(1,cfg.cyl||4);
+ return {base:Math.max(20,58-cylinders*4),harm:cfg.fuelType==='diesel'?1.65:2.05,noise:cfg.induction==='turbo'?.22:cfg.induction==='supercharger'?.18:.13,shape:'sawtooth'};
 }
 async function enableAudio(){
   const AC=window.AudioContext||window.webkitAudioContext;
@@ -449,7 +565,7 @@ function updateAudio(now){
   const revTarget=revActive?Math.sin(Math.PI*(1-revEnvelope))*.22:0;
   audioSystem.revBoost+=(revTarget-audioSystem.revBoost)*.12;
   const soundRpm=active?rpm*(1+audioSystem.revBoost):0;
-  const firingPulse=Math.pow(Math.max(0,Math.sin(angle*(engine==='v8'?4:engine==='v6'?3:engine==='bike'?1:2))),2.1);
+  const firingPulse=Math.pow(Math.max(0,Math.sin(angle*(Math.max(1,configs[engine].cyl/2)))),2.1);
   const limiterAudio=limiterCut?.12:1;
   const fundamental=p.base+soundRpm/60*p.harm;
   const t=ctx.currentTime;
@@ -457,9 +573,9 @@ function updateAudio(now){
   audioSystem.oscillators[1].frequency.setTargetAtTime(Math.max(25,fundamental*2.01),t,.06);
   audioSystem.oscillators[2].frequency.setTargetAtTime(Math.max(20,fundamental*.5),t,.07);
   audioSystem.oscillators[0].type=p.shape;
-  audioSystem.engineGain.gain.setTargetAtTime(active?(.018+throttle/100*.07)*(0.55+firingPulse*.8)*limiterAudio*(engine==='jet'?1.25:1):0,t,.035);
+  audioSystem.engineGain.gain.setTargetAtTime(active?(.018+throttle/100*.07)*(0.55+firingPulse*.8)*limiterAudio*(1):0,t,.035);
   audioSystem.noiseGain.gain.setTargetAtTime(active?p.noise*(.08+throttle/100*.48)*(0.72+firingPulse*.42)*limiterAudio:0,t,.055);
-  audioSystem.filter.frequency.setTargetAtTime(engine==='jet'?750+rpmRatio*3900:320+rpmRatio*1750,t,.14);
+  audioSystem.filter.frequency.setTargetAtTime(320+rpmRatio*1750,t,.14);
   audioSystem.master.gain.setTargetAtTime(audioSystem.volume,t,.05);
 }
 document.querySelector('#audioBtn').addEventListener('click',async()=>{
@@ -487,7 +603,7 @@ function animate(now){
  rpm+=(desired-rpm)*Math.min(1,dt*(gear==='N'||clutch>95?2.6:4.0));
  limiterCut=limiterActive&&running&&rpm>=limiterRpm&&(Math.floor(now/75)%2===0);
  if(limiterActive&&rpm>limiterRpm+35)rpm=limiterRpm+35;
- const effectiveRpm=engine==='jet'?rpm*2:rpm;
+ const effectiveRpm=rpm;
  if(running){angle+=dt*effectiveRpm/60*Math.PI*2*simSpeed;temp=Math.min(105,temp+dt*(.7+throttle*.018));if(!limiterCut)fuel=Math.max(0,fuel-dt*(.00045+throttle*.000018)*(effectiveRpm/3000));}
  else{temp=Math.max(20,temp-dt*.45);if(rpm<30)rpm=0}
  time+=dt;updateMechanism(angle);updateVFX(dt,time);updateAudio(now);
@@ -509,10 +625,68 @@ function animate(now){
 }
 document.addEventListener('keydown',e=>{
   if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
-  if(e.code==='Space'){e.preventDefault();running=!running;document.querySelector(running?'#startBtn':'#stopBtn').click();}
+  if(e.code==='Space'){e.preventDefault();if(running)stopEngine();else startEngine();}
   if(e.key.toLowerCase()==='r'){if(audioSystem.enabled){audioSystem.revUntil=performance.now()+950;}}
 });
-setEngine('i4');requestAnimationFrame(animate);
+try{
+ applyEngineBuild();
+ if(!engineGroup.children.length)throw new Error('Engine geometry was not created.');
+}catch(err){
+ const box=document.querySelector('#renderError');
+ box.style.display='flex';
+ document.querySelector('#renderErrorText').textContent='Engine setup failed: '+(err?.message||'Unknown error')+'. Reload the page and try again.';
+ document.querySelector('#statusText').textContent='ENGINE SETUP ERROR';
+ console.error('Engine Lab startup error:',err);
+}
+requestAnimationFrame(animate);
 </script>
+
+<script>
+(function(){
+ const chooser=document.getElementById('engineChoice');
+ if(!chooser)return;
+ const byId=id=>document.getElementById(id);
+ function reveal(){
+  chooser.hidden=true;
+  document.body.classList.add('engine-choice-made');
+  const stage=document.querySelector('.stage,.engine-stage,#stage,.viewer');
+  const controls=document.querySelector('.controls,.control-panel,#controls,.controller');
+  if(stage&&controls){
+   stage.style.visibility='visible';controls.style.visibility='visible';
+  }
+ }
+ byId('choiceBuild')?.addEventListener('click',()=>{
+  reveal();
+  const builder=document.querySelector('#builder,.engine-builder,[data-section="builder"]');
+  if(builder)builder.scrollIntoView({behavior:'smooth',block:'start'});
+ });
+ function loadPreset(kind){
+  const presets={
+   inline4:{cylinders:4,layout:'inline',displacement:2.0,fuel:'petrol',aspiration:'naturally-aspirated',redline:6500},
+   v6:{cylinders:6,layout:'v',displacement:3.0,fuel:'petrol',aspiration:'naturally-aspirated',redline:6800},
+   v8:{cylinders:8,layout:'v',displacement:5.0,fuel:'petrol',aspiration:'naturally-aspirated',redline:7000}
+  };
+  const p=presets[kind];if(!p)return;
+  const set=(selectors,value)=>{
+   for(const selector of selectors){
+    const el=document.querySelector(selector);
+    if(el){el.value=String(value);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));return;}
+   }
+  };
+  set(['#cylinders','[name="cylinders"]','[data-field="cylinders"]'],p.cylinders);
+  set(['#layout','[name="layout"]','[data-field="layout"]'],p.layout);
+  set(['#displacement','[name="displacement"]','[data-field="displacement"]'],p.displacement);
+  set(['#fuel','[name="fuel"]','[data-field="fuel"]'],p.fuel);
+  set(['#aspiration','[name="aspiration"]','[data-field="aspiration"]'],p.aspiration);
+  set(['#redline','[name="redline"]','[data-field="redline"]'],p.redline);
+  reveal();
+  const buildBtn=document.querySelector('#buildEngine,#buildBtn,[data-action="build-engine"],button[onclick*="buildEngine"]');
+  if(buildBtn)buildBtn.click();
+ }
+ chooser.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>loadPreset(btn.dataset.preset)));
+ byId('changeEngineChoice')?.addEventListener('click',()=>{chooser.hidden=false;document.body.classList.remove('engine-choice-made');});
+})();
+</script>
+
 </body>
 </html>
