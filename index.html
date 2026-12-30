@@ -35,12 +35,6 @@ footer{max-width:1450px;margin:0 auto;padding:0 20px 22px;color:#71859b;font-siz
 @media(max-width:560px){header{padding:0 14px}.header-right{font-size:9px}main{padding:10px;gap:11px}.viewtop{align-items:flex-start}.view-actions .btn{padding:8px}.stage{min-height:300px;height:78vw}.side{display:flex}.below{gap:6px}.metric{padding:10px}.metric .num{font-size:18px}.hud-value{font-size:21px}.stage-hint{display:none}}
 </style>
 <style>
-body:not(.engine-choice-made) > :not(#engineChoice):not(script):not(style){visibility:hidden}
-body.engine-choice-made > :not(#engineChoice){visibility:visible}
-</style>
-
-
-<style>
 @media(min-width:900px){
  .simulator-layout,.engine-workspace,.main-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.85fr);gap:18px;align-items:start}
 }
@@ -53,44 +47,126 @@ body.engine-choice-made > :not(#engineChoice){visibility:visible}
 <body>
 
 <style>
-#engineChoice{position:fixed;inset:0;z-index:1000;background:radial-gradient(circle at 50% 10%,#172b3c,#070d16 65%);display:flex;align-items:center;justify-content:center;padding:22px;color:#edf5ff;font-family:inherit}
-#engineChoice .choice-wrap{width:min(900px,100%);text-align:center}
-#engineChoice .choice-kicker{font-size:11px;letter-spacing:3px;color:#70d6c5;font-weight:800}
-#engineChoice h1{font-size:clamp(28px,6vw,48px);margin:12px 0 8px;letter-spacing:-1px}
-#engineChoice p{color:#a9b8c9;line-height:1.6;margin:0 auto 26px;max-width:560px}
-#engineChoice .choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;text-align:left}
-#engineChoice .choice-card{background:linear-gradient(145deg,#172638,#0d1724);border:1px solid #30465c;border-radius:18px;padding:22px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between}
-#engineChoice .choice-card h2{font-size:20px;margin:12px 0 7px}
-#engineChoice .choice-card p{font-size:13px;margin:0;color:#a9b8c9}
-#engineChoice .choice-icon{font-size:30px}
-#engineChoice button{border:0;border-radius:10px;padding:13px 16px;font-weight:800;cursor:pointer;background:#71d9c7;color:#07131b;width:100%;margin-top:18px}
-#engineChoice .preset-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-#engineChoice .preset-row button{width:auto;flex:1;min-width:110px;margin:0;background:#20354a;color:#e7f3ff;border:1px solid #3c5872}
-@media(max-width:600px){#engineChoice .choice-grid{grid-template-columns:1fr}#engineChoice .choice-card{min-height:160px}}
-#engineChoice[hidden]{display:none!important}
+#builderWizard{position:fixed;inset:0;z-index:1000;display:grid;grid-template-columns:minmax(330px,440px) minmax(0,1fr);gap:18px;padding:18px;background:radial-gradient(ellipse at 70% 20%,#1a3146,#070d16 68%);overflow:auto;color:#edf5ff}
+#builderWizard[hidden]{display:none!important}
+.wiz-left,.wiz-right{min-width:0;border:1px solid #30465d;border-radius:18px;background:linear-gradient(155deg,#17283a,#0d1724);box-shadow:0 20px 60px #0006}
+.wiz-left{padding:20px;display:flex;flex-direction:column;min-height:0}
+.wiz-brand{font-size:10px;letter-spacing:.2em;color:#70d6c5;font-weight:900}
+.wiz-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:10px 0 14px}
+.wiz-head h1{font-size:clamp(22px,3vw,30px);letter-spacing:-.04em;margin:0}
+.wiz-count{font-size:11px;color:#9db1c5;white-space:nowrap}
+.wiz-progress{height:5px;background:#25384b;border-radius:9px;overflow:hidden;margin-bottom:20px}
+.wiz-progress i{display:block;height:100%;width:10%;background:linear-gradient(90deg,#55d6e8,#75e0a3);transition:width .2s}
+.wiz-step{display:none;flex:1}
+.wiz-step.active{display:block}
+.wiz-step h2{font-size:19px;margin:0 0 7px}
+.wiz-step p{font-size:12px;line-height:1.55;color:#9db1c5;margin:0 0 18px}
+.wiz-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.wiz-option{border:1px solid #344b62;background:#101d2b;color:#e8f3ff;border-radius:12px;padding:13px;text-align:left;min-height:74px;cursor:pointer}
+.wiz-option strong{display:block;font-size:13px;margin-bottom:5px}
+.wiz-option small{font-size:10px;color:#9db1c5;line-height:1.4}
+.wiz-option.selected{border-color:#62d9d4;background:#173343;box-shadow:inset 0 0 0 1px #62d9d455}
+.wiz-option:disabled{opacity:.42;cursor:not-allowed}
+.wiz-field{margin:15px 0}
+.wiz-field label{display:flex;justify-content:space-between;gap:10px;color:#b7c8d9;font-size:11px;margin-bottom:8px}
+.wiz-field output{color:#71e1d7;font-weight:800}
+.wiz-field input[type=range],.wiz-field select{width:100%}
+.wiz-field select{background:#0b1420;color:#edf5ff;border:1px solid #30465d;border-radius:9px;padding:12px}
+.wiz-note{border:1px solid #3a536b;background:#0b1725;border-radius:10px;padding:11px;color:#a9bbce;font-size:11px;line-height:1.5;margin-top:12px}
+.wiz-actions{display:flex;justify-content:space-between;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid #2c4054}
+.wiz-actions button{border:1px solid #3a536b;border-radius:10px;padding:12px 15px;background:#182a3c;color:#eaf4ff;font-weight:800;cursor:pointer}
+.wiz-actions button.primary{background:linear-gradient(135deg,#64e0df,#42a9c3);color:#07131b;border:0;flex:1}
+.wiz-actions button:disabled{opacity:.35;cursor:not-allowed}
+.wiz-right{padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.wiz-preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.wiz-preview-head strong{font-size:11px;letter-spacing:.13em}
+.wiz-live{font-size:9px;color:#75e0a3;letter-spacing:.12em}
+#wizStageHost{min-height:250px;flex:1;display:flex;flex-direction:column;gap:9px}
+#wizStageHost .stage{height:100%;min-height:280px;max-height:560px}
+#wizStageHost .below{grid-template-columns:repeat(3,1fr)}
+#wizDyno{height:116px;width:100%;border:1px solid #30465d;border-radius:11px;background:#0b1522}
+#wizSummary{font-size:11px;color:#a9bbce;line-height:1.55}
+.wiz-summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.wiz-summary-grid div{padding:9px;background:#0b1725;border:1px solid #293e52;border-radius:9px}
+.wiz-summary-grid b{display:block;color:#eef7ff;font-size:12px}
+.wiz-summary-grid span{font-size:9px;color:#91a7bc}
+@media(max-width:900px){#builderWizard{grid-template-columns:1fr;padding:10px;gap:10px}.wiz-left{min-height:500px}.wiz-right{min-height:440px}.wiz-right #wizStageHost .stage{min-height:280px;height:360px}}
+@media(max-width:560px){.wiz-left{padding:15px;min-height:490px}.wiz-options{grid-template-columns:1fr 1fr}.wiz-option{padding:10px;min-height:68px}.wiz-right{padding:10px;min-height:390px}#wizStageHost .stage{height:290px;min-height:260px}.wiz-preview-head strong{font-size:9px}}
 </style>
-<div id="engineChoice">
- <div class="choice-wrap">
-  <div class="choice-kicker">ENGINE LAB · SIMULATOR</div>
-  <h1>What are we building today?</h1>
-  <p>Start with a custom engine or load a preset. Your 3D engine and its controls will appear together once you choose.</p>
-  <div class="choice-grid">
-   <section class="choice-card">
-    <div><div class="choice-icon">⚙️</div><h2>Build an Engine</h2><p>Choose the layout, cylinder count, displacement, fuel, aspiration and redline.</p></div>
-    <button id="choiceBuild">BUILD CUSTOM ENGINE</button>
-   </section>
-   <section class="choice-card">
-    <div><div class="choice-icon">🏁</div><h2>Use a Preset</h2><p>Start with a ready-made engine setup. You can customize it after loading.</p>
-     <div class="preset-row">
-      <button data-preset="inline4">Inline-4</button>
-      <button data-preset="v6">V6</button>
-      <button data-preset="v8">V8</button>
-     </div>
-    </div>
-   </section>
+<section id="builderWizard" aria-label="Guided engine builder">
+ <div class="wiz-left">
+  <div class="wiz-brand">ENGINE LAB / GUIDED BUILD</div>
+  <div class="wiz-head"><h1>Build your engine</h1><span class="wiz-count" id="wizCount">STEP 1 OF 10</span></div>
+  <div class="wiz-progress"><i id="wizProgress"></i></div>
+  <div class="wiz-step active" data-step="0">
+   <h2>Choose the engine architecture</h2><p>Select the engine family. The current 3D mechanism supports piston engines. Other architectures are shown as future options and cannot be built yet.</p>
+   <div class="wiz-options">
+    <button class="wiz-option selected" data-architecture="piston"><strong>Piston</strong><small>Reciprocating pistons and crankshaft. Available now.</small></button>
+    <button class="wiz-option" disabled><strong>Rotary</strong><small>Wankel rotor. Not available yet.</small></button>
+    <button class="wiz-option" disabled><strong>Gas turbine</strong><small>Compressor and turbine stages. Not available yet.</small></button>
+   </div>
   </div>
+  <div class="wiz-step" data-step="1">
+   <h2>Choose the cylinder layout</h2><p>Set how the cylinders sit around the crankshaft.</p>
+   <div class="wiz-options">
+    <button class="wiz-option selected" data-layout="inline"><strong>Inline</strong><small>One straight cylinder bank.</small></button>
+    <button class="wiz-option" data-layout="v"><strong>V configuration</strong><small>Two angled cylinder banks.</small></button>
+   </div>
+  </div>
+  <div class="wiz-step" data-step="2">
+   <h2>Set the cylinder count</h2><p>Choose the number of cylinders. V layouts use an even count.</p>
+   <div class="wiz-field"><label>Cylinders <output id="wizCylOut">4</output></label><input id="wizCyl" type="range" min="1" max="12" value="4" step="1"></div>
+   <div class="wiz-note" id="wizCylNote">Inline engines can use 1 to 12 cylinders.</div>
+  </div>
+  <div class="wiz-step" data-step="3">
+   <h2>Set engine displacement</h2><p>Displacement is the combined swept volume of all cylinders.</p>
+   <div class="wiz-field"><label>Total displacement <output id="wizDispOut">2.0 L</output></label><input id="wizDisp" type="range" min="0.5" max="8" value="2" step="0.1"></div>
+  </div>
+  <div class="wiz-step" data-step="4">
+   <h2>Choose the fuel</h2><p>Select the fuel type used by this concept model.</p>
+   <div class="wiz-options">
+    <button class="wiz-option selected" data-fuel="petrol"><strong>Petrol</strong><small>Spark-ignition concept.</small></button>
+    <button class="wiz-option" data-fuel="diesel"><strong>Diesel</strong><small>Compression-ignition concept.</small></button>
+   </div>
+  </div>
+  <div class="wiz-step" data-step="5">
+   <h2>Choose induction</h2><p>Set how air enters the engine. This changes the simplified output estimate.</p>
+   <div class="wiz-options">
+    <button class="wiz-option selected" data-induction="na"><strong>Naturally aspirated</strong><small>No forced induction.</small></button>
+    <button class="wiz-option" data-induction="turbo"><strong>Turbocharged</strong><small>Exhaust-driven compressor.</small></button>
+    <button class="wiz-option" data-induction="supercharger"><strong>Supercharged</strong><small>Mechanically driven compressor.</small></button>
+   </div>
+  </div>
+  <div class="wiz-step" data-step="6">
+   <h2>Set the redline</h2><p>Choose the maximum simulated engine speed. The limiter will use this value.</p>
+   <div class="wiz-field"><label>Redline <output id="wizRpmOut">7,000 RPM</output></label><input id="wizRpm" type="range" min="2000" max="10000" value="7000" step="100"></div>
+  </div>
+  <div class="wiz-step" data-step="7">
+   <h2>Choose a cooling concept</h2><p>This setting is recorded in your build summary. The current prototype does not simulate coolant flow or thermal differences by cooling type.</p>
+   <div class="wiz-options">
+    <button class="wiz-option selected" data-cooling="liquid"><strong>Liquid cooled</strong><small>Radiator and coolant concept.</small></button>
+    <button class="wiz-option" data-cooling="air"><strong>Air cooled</strong><small>Finned cylinder concept.</small></button>
+   </div>
+  </div>
+  <div class="wiz-step" data-step="8">
+   <h2>Set compression ratio</h2><p>This is a design note only. The current engine model does not calculate combustion from compression ratio.</p>
+   <div class="wiz-field"><label>Compression ratio <output id="wizCompOut">10.0 : 1</output></label><input id="wizComp" type="range" min="7" max="14" value="10" step=".1"></div>
+  </div>
+  <div class="wiz-step" data-step="9">
+   <h2>Review your engine</h2><p>Check the design summary. Select Build Engine to create the 3D model and open the simulator controls.</p>
+   <div id="wizSummary"></div>
+   <div class="wiz-note">The torque, power, audio, temperature and drivetrain are educational estimates. They are not measured engine specifications.</div>
+  </div>
+  <div class="wiz-actions"><button id="wizBack" disabled>BACK</button><button class="primary" id="wizNext">NEXT STEP</button></div>
  </div>
-</div>
+ <div class="wiz-right">
+  <div class="wiz-preview-head"><strong>LIVE ENGINE PREVIEW</strong><span class="wiz-live">● PREVIEW ACTIVE</span></div>
+  <div id="wizStageHost"></div>
+  <canvas id="wizDyno" width="900" height="180" aria-label="Illustrative engine output curve"></canvas>
+  <div id="wizSummaryLine" class="phase-desc">Piston · Inline-4 · 2.0 L · Petrol</div>
+ </div>
+</section>
+
 
 <header><button id="changeEngineChoice" type="button" style="float:right;padding:8px 12px;border-radius:8px;border:1px solid #456078;background:#152638;color:#e8f2ff;font-weight:700">CHANGE ENGINE</button><div class="brand"><div class="brandmark">EL</div> ENGINE LAB <span style="color:#5c7189;font-weight:500">/ SIMULATOR</span></div><div class="header-right"><span class="live-dot"></span> INTERACTIVE PROTOTYPE <span style="color:#43566c">v0.5 ENGINE BUILDER</span></div></header>
 <main>
@@ -641,50 +717,95 @@ try{
 requestAnimationFrame(animate);
 </script>
 
+
 <script>
 (function(){
- const chooser=document.getElementById('engineChoice');
- if(!chooser)return;
- const byId=id=>document.getElementById(id);
- function reveal(){
-  chooser.hidden=true;
-  document.body.classList.add('engine-choice-made');
-  const stage=document.querySelector('.stage,.engine-stage,#stage,.viewer');
-  const controls=document.querySelector('.controls,.control-panel,#controls,.controller');
-  if(stage&&controls){
-   stage.style.visibility='visible';controls.style.visibility='visible';
-  }
+ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+ const wizard=$('#builderWizard'), steps=$$('.wiz-step');
+ let step=0, state={architecture:'piston',layout:'inline',cylinders:4,displacement:2,fuel:'petrol',induction:'na',redline:7000,cooling:'liquid',compression:10};
+ // Put the actual WebGL stage and live metric tiles in the wizard preview. The same canvas remains in use.
+ const host=$('#wizStageHost'), stage=$('.viewer .stage'), below=$('.viewer .below');
+ if(stage)host.appendChild(stage);
+ if(below)host.appendChild(below);
+ // Hide the normal workspace while the guided build is active, without destroying it.
+ $('header').style.visibility='hidden'; $('main').style.visibility='hidden'; $('footer').style.visibility='hidden';
+ const oldPanel=$('.side .panel');
+ if(oldPanel)oldPanel.style.display='none';
+ function syncInputs(){
+  $('#cylinders').value=state.cylinders;$('#layout').value=state.layout;$('#displacement').value=state.displacement;
+  $('#fuelType').value=state.fuel;$('#induction').value=state.induction;$('#builderRpm').value=state.redline;
+  $('#wizCyl').value=state.cylinders;$('#wizDisp').value=state.displacement;$('#wizRpm').value=state.redline;
+  $('#wizCylOut').textContent=state.cylinders;$('#wizDispOut').textContent=state.displacement.toFixed(1)+' L';
+  $('#wizRpmOut').textContent=state.redline.toLocaleString()+' RPM';$('#wizCompOut').textContent=state.compression.toFixed(1)+' : 1';
+  $('#cylinderVal').textContent=state.cylinders;$('#displacementVal').textContent=state.displacement.toFixed(1)+' L';
+  $('#builderRpmVal').textContent=state.redline.toLocaleString()+' RPM';
+  $('#wizCylNote').textContent=state.layout==='v'?'V layouts require an even cylinder count.':'Inline engines can use 1 to 12 cylinders.';
+  $('#wizSummaryLine').textContent=`Piston · ${state.layout==='v'?'V':'Inline'}-${state.cylinders} · ${state.displacement.toFixed(1)} L · ${state.fuel} · ${state.redline.toLocaleString()} RPM`;
+  drawDyno();
  }
- byId('choiceBuild')?.addEventListener('click',()=>{
-  reveal();
-  const builder=document.querySelector('#builder,.engine-builder,[data-section="builder"]');
-  if(builder)builder.scrollIntoView({behavior:'smooth',block:'start'});
+ function drawDyno(){
+  const c=$('#wizDyno'),ctx=c.getContext('2d'),w=c.width,h=c.height;
+  ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b1522';ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='#25394d';ctx.lineWidth=1;
+  for(let i=1;i<5;i++){let y=i*h/5;ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(w-15,y);ctx.stroke()}
+  ctx.fillStyle='#8fa7bd';ctx.font='18px system-ui';ctx.fillText('ILLUSTRATIVE OUTPUT CURVE',35,25);
+  ctx.fillStyle='#7e94a9';ctx.font='13px system-ui';ctx.fillText('RPM →',w-75,h-10);
+  ctx.strokeStyle='#59d7df';ctx.lineWidth=5;ctx.beginPath();
+  for(let i=0;i<=100;i++){let x=35+i*(w-55)/100;let r=i/100;let y=h-30-(Math.sin(r*Math.PI*.82)*.7+r*.12)*(h-75);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
+  ctx.stroke();
+  ctx.fillStyle='#ffad68';ctx.beginPath();ctx.arc(w-20,h-30-(Math.sin(Math.PI*.82)*.7+.12)*(h-75),6,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#8fa7bd';ctx.fillText('Concept only · not measured dyno data',35,h-10);
+ }
+ function selectAttr(attr,value){state[attr]=value;$$(`[data-${attr}]`).forEach(b=>b.classList.toggle('selected',b.dataset[attr]===String(value)));syncInputs()}
+ $$('[data-architecture]').forEach(b=>b.addEventListener('click',()=>selectAttr('architecture',b.dataset.architecture)));
+ $$('[data-layout]').forEach(b=>b.addEventListener('click',()=>{selectAttr('layout',b.dataset.layout);if(state.layout==='v'&&state.cylinders%2)state.cylinders=Math.max(2,state.cylinders-1);syncInputs()}));
+ $$('[data-fuel]').forEach(b=>b.addEventListener('click',()=>selectAttr('fuel',b.dataset.fuel)));
+ $$('[data-induction]').forEach(b=>b.addEventListener('click',()=>selectAttr('induction',b.dataset.induction)));
+ $$('[data-cooling]').forEach(b=>b.addEventListener('click',()=>selectAttr('cooling',b.dataset.cooling)));
+ $('#wizCyl').addEventListener('input',e=>{let n=+e.target.value;if(state.layout==='v'&&n%2)n=Math.max(2,n-1);state.cylinders=n;syncInputs()});
+ $('#wizDisp').addEventListener('input',e=>{state.displacement=+e.target.value;syncInputs()});
+ $('#wizRpm').addEventListener('input',e=>{state.redline=+e.target.value;syncInputs()});
+ $('#wizComp').addEventListener('input',e=>{state.compression=+e.target.value;syncInputs()});
+ function summary(){
+  $('#wizSummary').innerHTML=`<div class="wiz-summary-grid">
+   <div><b>${state.layout==='v'?'V':'Inline'}-${state.cylinders}</b><span>CYLINDER LAYOUT</span></div>
+   <div><b>${state.displacement.toFixed(1)} L</b><span>DISPLACEMENT</span></div>
+   <div><b>${state.fuel.toUpperCase()}</b><span>FUEL TYPE</span></div>
+   <div><b>${state.induction==='na'?'Naturally aspirated':state.induction}</b><span>INDUCTION</span></div>
+   <div><b>${state.redline.toLocaleString()} RPM</b><span>REDLINE</span></div>
+   <div><b>${state.cooling==='liquid'?'Liquid cooled':'Air cooled'}</b><span>COOLING CONCEPT</span></div>
+   <div><b>${state.compression.toFixed(1)} : 1</b><span>COMPRESSION NOTE</span></div>
+   <div><b>Piston</b><span>ARCHITECTURE</span></div>
+  </div>`;
+ }
+ function show(){
+  steps.forEach((s,i)=>s.classList.toggle('active',i===step));
+  $('#wizCount').textContent=`STEP ${step+1} OF 10`;
+  $('#wizProgress').style.width=((step+1)*10)+'%';
+  $('#wizBack').disabled=step===0;
+  $('#wizNext').textContent=step===9?'BUILD ENGINE':'NEXT STEP';
+  if(step===9)summary();
+  syncInputs();
+ }
+ $('#wizBack').addEventListener('click',()=>{if(step>0){step--;show()}});
+ $('#wizNext').addEventListener('click',()=>{
+  if(step<9){step++;show();return}
+  syncInputs();
+  if(state.layout==='v'&&state.cylinders%2)state.cylinders=state.cylinders-1;
+  $('#cylinders').value=state.cylinders;$('#layout').value=state.layout;$('#displacement').value=state.displacement;
+  $('#fuelType').value=state.fuel;$('#induction').value=state.induction;$('#builderRpm').value=state.redline;
+  $('#buildBtn').click();
+  wizard.hidden=true;
+  $('header').style.visibility='visible';$('main').style.visibility='visible';$('footer').style.visibility='visible';
+  if(oldPanel)oldPanel.style.display='';
+  // Restore stage to its original viewer position.
+  const viewtop=$('.viewer .viewtop');
+  viewtop.insertAdjacentElement('afterend',stage);
+  stage.insertAdjacentElement('afterend',below);
+  $('#engineInfo').textContent += ` Cooling concept: ${state.cooling}. Compression note: ${state.compression.toFixed(1)}:1 (not simulated).`;
+  $('#engineTitle').scrollIntoView({behavior:'smooth',block:'start'});
  });
- function loadPreset(kind){
-  const presets={
-   inline4:{cylinders:4,layout:'inline',displacement:2.0,fuel:'petrol',aspiration:'naturally-aspirated',redline:6500},
-   v6:{cylinders:6,layout:'v',displacement:3.0,fuel:'petrol',aspiration:'naturally-aspirated',redline:6800},
-   v8:{cylinders:8,layout:'v',displacement:5.0,fuel:'petrol',aspiration:'naturally-aspirated',redline:7000}
-  };
-  const p=presets[kind];if(!p)return;
-  const set=(selectors,value)=>{
-   for(const selector of selectors){
-    const el=document.querySelector(selector);
-    if(el){el.value=String(value);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));return;}
-   }
-  };
-  set(['#cylinders','[name="cylinders"]','[data-field="cylinders"]'],p.cylinders);
-  set(['#layout','[name="layout"]','[data-field="layout"]'],p.layout);
-  set(['#displacement','[name="displacement"]','[data-field="displacement"]'],p.displacement);
-  set(['#fuel','[name="fuel"]','[data-field="fuel"]'],p.fuel);
-  set(['#aspiration','[name="aspiration"]','[data-field="aspiration"]'],p.aspiration);
-  set(['#redline','[name="redline"]','[data-field="redline"]'],p.redline);
-  reveal();
-  const buildBtn=document.querySelector('#buildEngine,#buildBtn,[data-action="build-engine"],button[onclick*="buildEngine"]');
-  if(buildBtn)buildBtn.click();
- }
- chooser.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>loadPreset(btn.dataset.preset)));
- byId('changeEngineChoice')?.addEventListener('click',()=>{chooser.hidden=false;document.body.classList.remove('engine-choice-made');});
+ syncInputs();show();
 })();
 </script>
 
