@@ -198,7 +198,7 @@ footer{max-width:1450px;margin:0 auto;padding:0 20px 22px;color:#71859b;font-siz
   <div class="field-label"><span>MAXIMUM RPM</span><strong id="builderRpmVal">7,000 RPM</strong></div><input id="builderRpm" type="range" min="2000" max="10000" step="100" value="7000">
   <button class="btn primary" id="buildBtn" style="width:100%;margin-top:13px">BUILD / UPDATE ENGINE</button>
   <div class="engine-info" id="engineInfo">Set the engine specifications, then build it. The 3D model and simulation will update from your design.</div></section>
- <section class="panel"><h2>02 / SIMULATION & DRIVETRAIN</h2>
+ <section class="panel"><h2>DRIVE CONTROLS</h2>
   <div class="field-label"><span>THROTTLE</span><strong id="throttleVal">35%</strong></div><input id="throttle" type="range" min="0" max="100" value="35">
   <div class="field-label"><span>RPM TARGET</span><strong id="targetVal">3,000 RPM</strong></div><input id="target" type="range" min="800" max="7000" step="100" value="3000">
   <div class="field-label"><span>SIMULATION SPEED</span><strong id="speedVal">1.0×</strong></div><input id="speed" type="range" min="25" max="200" value="100">
@@ -217,7 +217,7 @@ footer{max-width:1450px;margin:0 auto;padding:0 20px 22px;color:#71859b;font-siz
    <div class="controls"><button class="btn" id="audioBtn">🔊 ENABLE AUDIO</button><button class="btn" id="revBtn">↗ REV ENGINE</button></div>
    <div class="field-label"><span>MASTER VOLUME</span><strong id="volumeVal">45%</strong></div><input id="volume" type="range" min="0" max="100" value="45">
  </section>
- <section class="panel"><h2>03 / LIVE TELEMETRY</h2>
+ <section class="panel"><h2>LIVE TELEMETRY</h2>
   <div class="gauge-wrap"><div class="gauge" id="rpmGauge" style="--angle:0deg"><div class="gauge-inner"><b id="gaugeRpm">0</b><span>RPM</span></div></div><div style="flex:1"><div class="phase" id="phaseName">Engine stopped</div><div class="phase-desc" id="phaseDesc">Start the engine to see the cycle indicator.</div></div></div>
   <div class="field-label"><span>COOLANT TEMPERATURE</span><strong id="temp">20°C</strong></div><div class="bar"><i id="tempBar"></i></div>
   <div class="field-label"><span>SIMULATED FUEL LEVEL</span><strong id="fuel">100%</strong></div><div class="bar"><i id="fuelBar" style="width:100%"></i></div>
@@ -806,6 +806,94 @@ requestAnimationFrame(animate);
   $('#engineTitle').scrollIntoView({behavior:'smooth',block:'start'});
  });
  syncInputs();show();
+})();
+</script>
+
+
+<style>
+#buildComplete{position:fixed;inset:0;z-index:1100;display:none;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 15%,#203b50,#070d16 70%);color:#edf5ff}
+#buildComplete.active{display:grid}
+.complete-card{width:min(620px,100%);border:1px solid #36546c;border-radius:20px;padding:clamp(22px,5vw,38px);background:linear-gradient(150deg,#172b3d,#0c1723);box-shadow:0 25px 90px #0008}
+.complete-mark{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:#173f3d;color:#75e0a3;font-size:27px;margin-bottom:20px}
+.complete-kicker{font-size:10px;letter-spacing:.2em;color:#75e0a3;font-weight:900}
+.complete-card h1{font-size:clamp(27px,5vw,40px);letter-spacing:-.04em;margin:9px 0}
+.complete-card p{font-size:13px;line-height:1.6;color:#a9bbce}
+.complete-specs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:20px 0}
+.complete-specs div{background:#0b1725;border:1px solid #2a4054;border-radius:10px;padding:12px}
+.complete-specs b{display:block;font-size:14px}.complete-specs span{font-size:9px;color:#8fa7bd;letter-spacing:.08em}
+.complete-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.complete-actions button{border:1px solid #3a536b;border-radius:10px;padding:14px 17px;background:#182a3c;color:#edf5ff;font-weight:850;cursor:pointer}
+.complete-actions .drive{flex:1;background:linear-gradient(135deg,#70e0d6,#3ca6c1);border:0;color:#06131b;min-width:170px}
+#driveNav{display:none;gap:8px;align-items:center}
+#driveNav button{border:1px solid #36536b;background:#142538;color:#e8f3ff;border-radius:9px;padding:9px 12px;font-weight:800}
+body.drive-page .builder-panel,body.drive-page .guide-panel{display:none!important}
+body.drive-page main{grid-template-columns:minmax(0,1.5fr) minmax(290px,.8fr)}
+body.drive-page .viewtop .eyebrow:before{content:"DRIVING SIMULATOR / ";color:#75e0a3}
+body.drive-page .viewtop h1{font-size:26px}
+body.drive-page .side{display:flex;flex-direction:column}
+@media(max-width:900px){body.drive-page main{grid-template-columns:1fr}}
+</style>
+<section id="buildComplete" aria-label="Engine build complete">
+ <div class="complete-card">
+  <div class="complete-mark">✓</div><div class="complete-kicker">ENGINE BUILD COMPLETE</div>
+  <h1>Your engine is ready.</h1>
+  <p>Your custom engine has been created. Open the driving workspace when you are ready. The builder stays out of the way so you can focus on the vehicle controls and live engine data.</p>
+  <div class="complete-specs" id="completeSpecs"></div>
+  <div class="complete-actions">
+   <button id="editBuildBtn">EDIT BUILD</button>
+   <button class="drive" id="enterDriveBtn">DRIVE →</button>
+  </div>
+ </div>
+</section>
+
+
+<script>
+(function(){
+ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+ const complete=$('#buildComplete');
+ const main=$('main'),header=$('header'),footer=$('footer');
+ const builderPanel=$('.side .panel');
+ const guidePanel=$$('.side .panel').at(-1);
+ const driveNav=document.createElement('div');
+ driveNav.id='driveNav';
+ driveNav.innerHTML='<button id="backToBuild">← ENGINE GARAGE</button><span style="font-size:10px;color:#91a7bc;letter-spacing:.12em">DRIVING WORKSPACE</span>';
+ header.appendChild(driveNav);
+
+ function updateComplete(){
+  const title=$('#engineTitle').textContent;
+  const subtitle=$('#engineSubtitle').textContent;
+  $('#completeSpecs').innerHTML=
+   `<div><b>${title}</b><span>ENGINE CONFIGURATION</span></div>
+    <div><b>${subtitle.split('·')[0].trim()}</b><span>DISPLACEMENT</span></div>
+    <div><b>${$('#fuelType').selectedOptions[0].textContent}</b><span>FUEL</span></div>
+    <div><b>${$('#builderRpm').value.toLocaleString()} RPM</b><span>REDLINE</span></div>`;
+ }
+ function showComplete(){
+  document.body.classList.remove('drive-page');
+  main.style.display='none';header.style.display='none';footer.style.display='none';
+  driveNav.style.display='none';complete.classList.add('active');updateComplete();
+ }
+ function showDrive(){
+  complete.classList.remove('active');
+  header.style.display='flex';main.style.display='grid';footer.style.display='block';
+  driveNav.style.display='flex';document.body.classList.add('drive-page');
+  $('#engineTitle').scrollIntoView({behavior:'instant',block:'start'});
+ }
+ $('#enterDriveBtn').addEventListener('click',showDrive);
+ $('#editBuildBtn').addEventListener('click',()=>{
+  complete.classList.remove('active');
+  // Return to the guided builder. It preserves the current selected values.
+  $('#builderWizard').hidden=false;
+  header.style.display='none';main.style.display='';footer.style.display='none';
+ });
+ $('#backToBuild').addEventListener('click',showComplete);
+ // Run after the existing build handler has generated the model.
+ $('#buildBtn').addEventListener('click',()=>{setTimeout(showComplete,0)});
+ // Hide the builder and guide panels in the driving workspace.
+ const panels=$$('.side .panel');
+ if(panels[0])panels[0].classList.add('builder-panel');
+ if(panels[3])panels[3].classList.add('guide-panel');
+ // Start with the guided builder. The existing wizard invokes the same Build button.
 })();
 </script>
 
